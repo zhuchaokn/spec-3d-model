@@ -6,7 +6,8 @@
     "RIB_START": 5, "RIB_END": 43, "RIB_TAPER": 0.8,
     "THUMB_WIDTH": 20, "THUMB_DROP": 5.8, "RIGHT_POCKET_DEPTH": 10,
     "RADIUS": 2, "SLOT": 2, "SLOT_SPAN": 27, "TRACK_BOTTOM": 0.95,
-    "ENTRY_WIDTH": 2, "ENTRY_ANGLE": 35, "ENTRY_X": -16, "ENTRY_Z": 49.25,
+    "ENTRY_WIDTH": 2, "ENTRY_ANGLE": 35, "ENTRY_X": -16, "ENTRY_Z": 48.85,
+    "RIGHT_GUIDE_FLOOR": 47,
     "TONGUE_L": 48.5, "TONGUE_W": 26.6, "WEB_T": 1.0, "SLAT_T": 1.5,
     "SLAT_L": 1.5, "WEB_L": 0.3, "SLAT_BEVEL": 0.075,
     "PATH_TOP": "TOP+SLAT_T/2", "PARK": 0.85, "CLOSED_STOP_CLEARANCE": 0.35,
@@ -23,7 +24,7 @@
         "thumb_width": "THUMB_WIDTH", "thumb_drop": "THUMB_DROP", "right_pocket_depth": "RIGHT_POCKET_DEPTH",
         "top": "PATH_TOP", "track_bottom": "TRACK_BOTTOM", "radius": "RADIUS", "slot": "SLOT", "span": "SLOT_SPAN",
         "entry_x": "ENTRY_X", "entry_z": "ENTRY_Z", "entry_width": "ENTRY_WIDTH", "entry_angle": "ENTRY_ANGLE",
-        "park": "PARK", "stop_clearance": "CLOSED_STOP_CLEARANCE"
+        "park": "PARK", "stop_clearance": "CLOSED_STOP_CLEARANCE", "right_guide_floor": "RIGHT_GUIDE_FLOOR"
       }
     },
     {
