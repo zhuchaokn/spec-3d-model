@@ -101,7 +101,9 @@ def run(ctx):
 
     profile = notch_profile(p)
     for sign in (-1,1):
-        x0,x1 = sorted((sign*(w+2.87),sign*(p["width"]/2+2)))
+        # Open the finger access through the inner rim as well as the outer lip.
+        # The front/rear tracks are outside this cut and keep their closed stops.
+        x0,x1 = sorted((sign*(w-.1),sign*(p["width"]/2+2)))
         notch = prism("Finger notch", profile, x0, x1, plane="yz")
         boolean(body, notch, "DIFFERENCE")
     to_scene_units(body, ctx.center)

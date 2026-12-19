@@ -1,4 +1,4 @@
-"""Check the first prototype and save print pieces plus two assembled states."""
+"""Verify the assembled positions and save the two pieces in their print orientations."""
 from pathlib import Path
 
 import bmesh
@@ -47,18 +47,6 @@ def export_mm(obj, path):
         raise RuntimeError(f"STL export failed: {path}")
 
 
-def put_in(obj, collection):
-    for previous in list(obj.users_collection):
-        previous.objects.unlink(obj)
-    collection.objects.link(obj)
-
-
-def collection(name):
-    result = bpy.data.collections.new(name)
-    bpy.context.scene.collection.children.link(result)
-    return result
-
-
 def view_settings(spacing):
     for screen in bpy.data.screens:
         for area in screen.areas:
@@ -98,22 +86,15 @@ def run(ctx):
     export_mm(flat, folder/"tongue_tpu.stl")
     bpy.ops.object.select_all(action="DESELECT")
 
-    storage = collection("Printable part · flat TPU tongue")
-    put_in(flat, storage)
-    storage.hide_viewport = True
-    storage.hide_render = True
-
+    for lid in displays:
+        mesh = lid.data
+        bpy.data.objects.remove(lid, do_unlink=True)
+        bpy.data.meshes.remove(mesh)
     body.color = (0.34,0.49,0.41,1)
+    flat.color = (0.20,0.31,0.25,1)
     spacing = p["spacing"]*MM
-    for state, lid, factor in zip(("01 · Open", "02 · Closed"), displays, (-.5, .5), strict=True):
-        group = collection(state)
-        offset = factor*spacing
-        obj = body if factor < 0 else body.copy()
-        obj.location.x = offset
-        put_in(obj, group)
-        lid.color = (0.20,0.31,0.25,1)
-        lid.location.x = offset
-        put_in(lid, group)
+    body.location.x = -spacing/2
+    flat.location.x = spacing/2
 
     view_settings(spacing)
     bpy.context.preferences.filepaths.save_version = 0
