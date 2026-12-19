@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { gunzipSync } from 'fflate';
 
 const byId = id => document.getElementById(id);
@@ -15,6 +14,35 @@ async function bytes(name) {
   const response=await fetch(asset(name),{signal:AbortSignal.timeout(30000)});
   if (!response.ok) throw Error('asset unavailable');
   return Uint8Array.from(atob(await response.text()),letter=>letter.charCodeAt(0));
+}
+
+function readMesh(packed) {
+  const data=gunzipSync(packed);
+  const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+  const vertexCount=view.getUint32(0,true);
+  const indexCount=view.getUint32(4,true);
+  const indexSize=vertexCount<=65536?2:4;
+  if (!vertexCount || indexCount%3 || 8+vertexCount*9+indexCount*indexSize!==data.byteLength) {
+    throw Error('invalid display mesh');
+  }
+  const positions=new Float32Array(vertexCount*3);
+  const normals=new Float32Array(vertexCount*3);
+  let offset=8;
+  for(let vertex=0;vertex<vertexCount;vertex++,offset+=9){
+    for(let axis=0;axis<3;axis++){
+      positions[vertex*3+axis]=view.getInt16(offset+axis*2,true)*.002;
+      normals[vertex*3+axis]=view.getInt8(offset+6+axis)/127;
+    }
+  }
+  const indices=indexSize===2?new Uint16Array(indexCount):new Uint32Array(indexCount);
+  for(let i=0;i<indexCount;i++,offset+=indexSize){
+    indices[i]=indexSize===2?view.getUint16(offset,true):view.getUint32(offset,true);
+  }
+  const mesh=new THREE.BufferGeometry();
+  mesh.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  mesh.setAttribute('normal',new THREE.BufferAttribute(normals,3));
+  mesh.setIndex(new THREE.BufferAttribute(indices,1));
+  return mesh;
 }
 
 const downloadButtons=[...document.querySelectorAll('[data-print]')];
@@ -145,6 +173,10 @@ function makeShadow() {
 }
 
 async function main() {
+  const config = fetch(asset('motion.json'),{signal:AbortSignal.timeout(15000)})
+    .then(response=>{ if(!response.ok) throw Error('motion data unavailable'); return response.json(); });
+  const model = bytes('model.txt').then(readMesh);
+  const [params,geometry]=await Promise.all([config,model]);
   const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -175,13 +207,7 @@ async function main() {
   const material=new THREE.MeshStandardMaterial({color:0x94ae98,roughness:.47,metalness:.09});
   const lensMaterial=new THREE.MeshStandardMaterial({color:0xc5ab82,roughness:.62,side:THREE.DoubleSide});
 
-  const config = fetch(asset('motion.json'),{signal:AbortSignal.timeout(15000)})
-    .then(response=>{ if(!response.ok) throw Error('motion data unavailable'); return response.json(); });
-  const model = bytes('model.txt').then(data=>new GLTFLoader().parseAsync(gunzipSync(data).buffer,''));
-  const [params,gltf]=await Promise.all([config,model]);
-  const body=gltf.scene;
-  body.scale.setScalar(1000);
-  body.traverse(item=>{ if (item.isMesh) item.material=material; });
+  const body=new THREE.Mesh(geometry,material);
   scene.add(body);
   const path=rail(params);
   const tambour=makeTongue(params,path);
@@ -189,8 +215,6 @@ async function main() {
   scene.add(lid);
   renderer.domElement.setAttribute('aria-label','收纳盒 3D 模型，拖动可旋转');
   stage.append(renderer.domElement);
-  loading.hidden=true;
-  viewer.dataset.ready='true';
   Object.values(ui).forEach(element=>{ if ('disabled' in element) element.disabled=false; });
 
   let progress=0;
@@ -228,6 +252,10 @@ async function main() {
     }
     controls.update();
     renderer.render(scene,camera);
+    if (loading.hidden === false) {
+      loading.hidden=true;
+      viewer.dataset.ready='true';
+    }
   }
   function render(){
     if(!frame&&visible) frame=requestAnimationFrame(loop);

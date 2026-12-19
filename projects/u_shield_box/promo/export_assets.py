@@ -2,8 +2,8 @@
 import json
 import base64
 import gzip
+from struct import Struct, pack
 import sys
-from tempfile import TemporaryDirectory
 from pathlib import Path
 
 import bpy
@@ -28,14 +28,41 @@ bpy.ops.object.select_all(action="DESELECT")
 obj.select_set(True)
 obj.location = (0, 0, 0)
 bpy.context.view_layer.objects.active = obj
-# LightPage serves text assets. Decoding restores the original GLB and 3MF bytes.
-with TemporaryDirectory() as tmp:
-    model = Path(tmp) / "box.glb"
-    bpy.ops.export_scene.gltf(filepath=str(model), export_format="GLB",
-                              use_selection=True, export_yup=False, export_normals=True,
-                              export_materials="NONE", export_texcoords=False)
-    packed = gzip.compress(model.read_bytes(), compresslevel=6, mtime=0)
-    (ASSETS / "model.txt").write_bytes(base64.b64encode(packed))
+# Simplify only the in-memory export copy. The printed grooves and all motion
+# parameters still come from the original model.
+faces_before = len(obj.data.polygons)
+preview_mesh = obj.modifiers.new("Web display mesh", "DECIMATE")
+preview_mesh.ratio = 0.21
+bpy.ops.object.modifier_apply(modifier=preview_mesh.name)
+print(f"Web mesh: {faces_before:,} → {len(obj.data.polygons):,} polygons")
+
+# The browser reads an indexed mesh with 0.002 mm position precision. Split
+# normals preserve the distinction between flat walls and shaped surfaces.
+mesh = obj.data
+mesh.calc_loop_triangles()
+normal_buffer = mesh.corner_normals
+vertex_layout = Struct("<3h3b")
+vertices = {}
+vertex_data = bytearray()
+triangles = []
+for triangle in mesh.loop_triangles:
+    for corner in triangle.loops:
+        position = mesh.vertices[mesh.loops[corner].vertex_index].co
+        normal = normal_buffer[corner].vector
+        item = vertex_layout.pack(
+            *(round(v * 500_000) for v in position),
+            *(round(max(-1, min(1, v)) * 127) for v in normal),
+        )
+        if item not in vertices:
+            vertices[item] = len(vertices)
+            vertex_data.extend(item)
+        triangles.append(vertices[item])
+
+index_layout = "H" if len(vertices) <= 65_536 else "I"
+header = pack("<II", len(vertices), len(triangles))
+indices = pack(f"<{len(triangles)}{index_layout}", *triangles)
+packed = gzip.compress(header + vertex_data + indices, compresslevel=9, mtime=0)
+(ASSETS / "model.txt").write_bytes(base64.b64encode(packed))
 
 print_file = PROJECT / "output" / "u_shield_box_P2S.3mf"
 (ASSETS / "print-project.txt").write_bytes(base64.b64encode(print_file.read_bytes()))
