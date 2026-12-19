@@ -91,15 +91,19 @@ def run(ctx):
     slot = prism("Continuous guide", slot_profile(path, end, p["slot"]/2),
                  -p["span"]/2, p["span"]/2, plane="xz")
     boolean(body, slot, "DIFFERENCE")
-    # Remove the roof across the clear mouth but keep the inner box walls up
-    # to the sliding surface. The same slot sweep rounds their top corners.
+    # Open the slot mouth down into the vertical channel. Cutting merely to
+    # the sliding plane leaves a strip of stock above the outside of the bend.
     mouth_clear = d+.025
     pocket_edge = w+p["radius"]+p["slot"]/2+.025
+    pocket_inner = w+p["radius"]-p["slot"]/2-.025
+    opening_floor = path.axis_z-.1
+    opening = [(w-.1,p["net_top"]), (pocket_inner,p["net_top"]),
+               (pocket_inner,opening_floor), (pocket_edge,opening_floor),
+               (pocket_edge,high), (w-.1,high)]
     profile = notch_profile(p)
     for sign in (-1,1):
-        x0,x1 = sorted((sign*(w-.1),sign*pocket_edge))
-        rim = prism("Rim clearance", rectangle(x0,x1,-mouth_clear,mouth_clear),
-                    p["net_top"], high)
+        rim = prism("Guide access clearance", [(sign*x,z) for x,z in opening],
+                    -mouth_clear, mouth_clear, plane="xz")
         boolean(body, rim, "DIFFERENCE")
         x0,x1 = sorted((sign*(pocket_edge-.15),sign*(p["width"]/2+2)))
         notch = prism("Finger notch", profile, x0, x1, plane="yz")
