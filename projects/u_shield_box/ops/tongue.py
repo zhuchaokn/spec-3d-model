@@ -1,4 +1,4 @@
-"""Build the continuous bidirectional TPU tambour in print and assembled positions."""
+"""Build the continuous tambour in print and assembled positions."""
 from bisect import bisect_right
 from math import floor
 

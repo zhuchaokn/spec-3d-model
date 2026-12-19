@@ -83,7 +83,7 @@ def run(ctx):
     folder.mkdir(exist_ok=True)
     flat = objs[p["flat"]]
     export_mm(body, folder/"body.stl")
-    export_mm(flat, folder/"tongue_tpu.stl")
+    export_mm(flat, folder/"tongue_pla.stl")
     bpy.ops.object.select_all(action="DESELECT")
 
     for lid in displays:
