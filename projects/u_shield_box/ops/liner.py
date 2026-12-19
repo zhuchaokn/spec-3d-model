@@ -1,5 +1,5 @@
 """Model a liner half with a continuous top / return slot cut through its guide edge."""
-from math import sqrt
+from math import asin, sqrt
 
 from u_shield_geometry import RailPath, boolean, chamfer_rect, prism, to_scene_units
 
@@ -29,7 +29,9 @@ def run(ctx):
     boolean(liner, rail, "UNION")
 
     radius = p["slot"]/2
-    slot = band(path, 0, path.end+.18, -radius, lambda nz: radius)
+    closed_tip = path.straight_out + p["radius"]*asin(p["park"])
+    slot_end = closed_tip + p["closed_stop_clearance"]
+    slot = band(path, 0, slot_end, -radius, lambda nz: radius)
     # At the ends the full-width tongue dips across the inner sidewall.
     cutter = prism("Slot sweep", slot, -1, p["depth"]/2, plane="xz")
     boolean(liner, cutter, "DIFFERENCE")

@@ -1,10 +1,10 @@
 """A single closed shell with ribs sampled continuously around its perimeter."""
-from math import ceil, hypot
+from math import ceil, hypot, isclose
 
 from u_shield_geometry import chamfer_rect, mesh_object, ring_faces, to_scene_units
 
 
-def perimeter_samples(polygon, step):
+def perimeter_samples(polygon, step, split_x):
     vectors = [(bx-ax, by-ay) for (ax, ay), (bx, by) in zip(polygon, polygon[1:]+polygon[:1])]
     normals = [(dy/hypot(dx,dy), -dx/hypot(dx,dy)) for dx, dy in vectors]
     samples, distance = [], 0
@@ -13,18 +13,28 @@ def perimeter_samples(polygon, step):
         dot = 1+nx*px+ny*py
         length = hypot(dx, dy)
         count = ceil(length/step)
-        for i in range(count):
-            t = i/count
-            ox, oy = (nx, ny) if i else ((nx+px)/dot, (ny+py)/dot)
+        fractions = [i/count for i in range(count)]
+        if dy == 0 and min(x, x+dx) < split_x < max(x, x+dx):
+            split = (split_x-x)/dx
+            fractions = sorted([t for t in fractions if not isclose(t, split, abs_tol=1e-10)] + [split])
+        for t in fractions:
+            ox, oy = (nx, ny) if t else ((nx+px)/dot, (ny+py)/dot)
             samples.append((x+t*dx, y+t*dy, ox, oy, distance+t*length))
         distance += length
     return samples, distance
 
 
+def fan(vertices, faces, boundary, center):
+    hub = len(vertices)
+    vertices.append(center)
+    faces.extend((hub, a, b) for a, b in zip(boundary, boundary[1:]+boundary[:1]))
+
+
 def run(ctx):
     p = ctx.params
     outline = chamfer_rect(p["width"], p["depth"], p["chamfer"])
-    samples, perimeter = perimeter_samples(outline, p["rib_width"]/5)
+    split_x = p["right_fill_inner"]
+    samples, perimeter = perimeter_samples(outline, p["rib_width"]/5, split_x)
     pitch = perimeter/p["ribs"]
     lo, hi = p["rib_start"], p["rib_end"]
     intervals = ceil((hi-lo)/.32)
@@ -48,18 +58,27 @@ def run(ctx):
             surface_z = rim_height(x, y) if z == p["height"] else z
             ring.append((x+nx*rib, y+ny*rib, surface_z))
         rings.append(ring)
-    for z in (p["height"], p["floor"]):
-        rings.append([(x-nx*p["wall"], y-ny*p["wall"],
-                       rim_height(x, y) if z == p["height"] else z)
-                      for x, y, nx, ny, _ in samples])
+    pocket_floor = p["height"]-p["right_pocket_depth"]
+    inner = [(x-nx*p["wall"], y-ny*p["wall"]) for x, y, nx, ny, _ in samples]
+    rings.append([(a, b, rim_height(x, y))
+                  for (a, b), (x, y, *_) in zip(inner, samples, strict=True)])
+    rings.append([(x, y, pocket_floor) for x, y in inner])
     n = len(samples)
     vertices = [vertex for ring in rings for vertex in ring]
     faces = ring_faces(n, len(rings))
-    # Triangle fans retain every boundary segment even along straight wall runs.
-    for ring_index, z in [(0, 0), (len(rings)-1, p["floor"])]:
-        center = len(vertices)
-        vertices.append((0, 0, z))
-        base = ring_index*n
-        faces.extend((center, base+i, base+(i+1)%n) for i in range(n))
+    first, last = [i for i, (x, _) in enumerate(inner) if isclose(x, split_x, abs_tol=1e-8)]
+    step_base = (len(rings)-1)*n
+    # The right part terminates at a shelf. The other part continues down to the bottom.
+    right = [step_base+i for i in range(first, last+1)]
+    fan(vertices, faces, right, ((split_x+p["width"]/2-p["wall"])/2, 0, pocket_floor))
+    left = list(range(last, n)) + list(range(first+1))
+    floor_start = len(vertices)
+    vertices.extend((*inner[i], p["floor"]) for i in left)
+    m = len(left)
+    for j, i in enumerate(left):
+        k = (j+1)%m
+        faces.append((step_base+i, step_base+left[k], floor_start+k, floor_start+j))
+    fan(vertices, faces, list(range(floor_start, floor_start+m)), (0, 0, p["floor"]))
+    fan(vertices, faces, list(range(n)), (0, 0, 0))
     obj = mesh_object(ctx.name, vertices, faces)
     to_scene_units(obj, ctx.center)

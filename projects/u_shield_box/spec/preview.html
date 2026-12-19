@@ -48,8 +48,9 @@ svg { display: block; width: 340px; margin: 0 auto; }
     <figure>
       <figcaption>正剖面 · 加厚边停在左侧</figcaption>
       <div class="drawing">
-        <svg viewBox="0 0 340 336" role="img" aria-label="全开时推手完全停在左侧四毫米侧框内，舌片向下藏入左壁">
-          <path class="body" d="M55 298V63Q55 53 60 51V288H70V67Q70 61 75 58V288H265V58Q270 61 270 67V288H280V51Q285 53 285 63V298Z"/>
+        <svg viewBox="0 0 340 336" role="img" aria-label="全开时推手完全停在左壁，右侧仅保留顶部十毫米收口腔">
+          <path class="body" d="M55 298V76.5H60V288H70V67Q70 61 75 58V288H265V58Q270 61 270 67V288H280V76.5H285V298Z"/>
+          <rect class="body" x="270.6" y="97.5" width="9.4" height="190.5"/>
           <path class="track" d="M65 287V66.5A10 10 0 0 1 75 56.5M265 56.5A10 10 0 0 1 275 66.5"/>
           <path class="sheet" d="M65 286V66.5A10 10 0 0 1 66.5 61.232"/>
           <path class="grip-edge" d="M65 68.45V66.5A10 10 0 0 1 66.5 61.232"/>
@@ -66,7 +67,8 @@ svg { display: block; width: 340px; margin: 0 auto; }
       <figcaption>正剖面 · 加厚边停在右侧</figcaption>
       <div class="drawing">
         <svg viewBox="0 0 340 336" role="img" aria-label="全闭时推手完全停在右侧四毫米侧框内，舌片两端沿圆弧过渡">
-          <path class="body" d="M55 298V63Q55 53 60 51V288H70V67Q70 61 75 58V288H265V58Q270 61 270 67V288H280V51Q285 53 285 63V298Z"/>
+          <path class="body" d="M55 298V76.5H60V288H70V67Q70 61 75 58V288H265V58Q270 61 270 67V288H280V76.5H285V298Z"/>
+          <rect class="body" x="270.6" y="97.5" width="9.4" height="190.5"/>
           <path class="track" d="M65 287V66.5A10 10 0 0 1 75 56.5H265A10 10 0 0 1 275 66.5"/>
           <path class="sheet" d="M65 75.6V66.5A10 10 0 0 1 75 56.5H265A10 10 0 0 1 273.5 61.232"/>
           <path class="grip-edge" d="M267.63 56.85A10 10 0 0 1 273.5 61.232"/>
@@ -77,7 +79,7 @@ svg { display: block; width: 340px; margin: 0 auto; }
           <text class="mm" x="142" y="176">46</text>
         </svg>
       </div>
-      <p>加厚边完全到右侧后，舌片铺满盒口。左右弧道连接同一段平直顶轨。</p>
+      <p>右侧只留顶部 10 mm 收口腔。前后两条导轨的盲槽止挡限制舌片继续滑入。</p>
     </figure>
     <figure>
       <figcaption>俯视 · 全开</figcaption>
@@ -178,14 +180,15 @@ svg { display: block; width: 340px; margin: 0 auto; }
               <path class="texture" d="M9.82 0V240"/>
             </pattern>
           </defs>
-          <rect class="body" x="83.5" y="58" width="145" height="240"/>
+          <path class="body" d="M83.5 47.5H118.5C131 47.5 143.5 76.5 156 76.5S181 47.5 193.5 47.5H228.5V298H83.5Z"/>
           <rect x="83.5" y="83" width="145" height="190" fill="url(#side-wrap)"/>
-          <path class="guide" d="M89 58V298M223 58V298"/>
+          <path class="guide" d="M89 47.5V298M223 47.5V298M156 76.5L243 47.5H282"/>
+          <text class="label" x="243" y="40">指槽深 5.8</text>
           <path class="guide" d="M83.5 298V317M228.5 298V317M83.5 315H228.5"/>
           <text class="mm" x="156" y="330">29 主体外深</text>
         </svg>
       </div>
-      <p>外壳从底到顶一体打印，斜纹跨过倒角接到相邻面。</p>
+      <p>左右指槽对称加深。外壳从底到顶一体打印，斜纹跨过倒角接续。</p>
     </figure>
   </div>
 </main>

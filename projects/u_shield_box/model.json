@@ -8,11 +8,11 @@
     "CHAMFER": 1.1, "TOP": "FLOOR+NET_H",
     "RIBS": 54, "RIB_WIDTH": 0.9, "RIB_HEIGHT": 0.45, "RIB_DRIFT": 14,
     "RIB_START": 5, "RIB_END": 43, "RIB_TAPER": 0.8,
-    "THUMB_WIDTH": 15, "THUMB_DROP": 3.1,
+    "THUMB_WIDTH": 15, "THUMB_DROP": 5.8, "RIGHT_POCKET_DEPTH": 10,
     "RADIUS": 2, "SLOT": 1.6, "TRACK_TOP": "TOP+2.1", "TRACK_BOTTOM": 2.18,
     "TONGUE_L": 45, "TONGUE_W": 26.6, "TONGUE_T": 0.6,
     "LEAD_L": 1.5, "LEAD_T": 1.1, "LEAD_BLEND": 0.35,
-    "PARK": 0.85, "PREVIEW_SPACING": 65
+    "PARK": 0.85, "CLOSED_STOP_CLEARANCE": 0.35, "PREVIEW_SPACING": 65
   },
   "nodes": [
     {
@@ -22,7 +22,9 @@
         "height": "TRACK_TOP", "wall": "OUTER_WALL", "chamfer": "CHAMFER",
         "ribs": "RIBS", "rib_width": "RIB_WIDTH", "rise": "RIB_HEIGHT", "drift": "RIB_DRIFT",
         "rib_start": "RIB_START", "rib_end": "RIB_END", "taper": "RIB_TAPER",
-        "thumb_width": "THUMB_WIDTH", "thumb_drop": "THUMB_DROP"
+        "thumb_width": "THUMB_WIDTH", "thumb_drop": "THUMB_DROP",
+        "right_pocket_depth": "RIGHT_POCKET_DEPTH",
+        "right_fill_inner": "NET_W/2+INNER_WALL+2*INSERT_FIT"
       }
     },
     {
@@ -31,7 +33,8 @@
         "liner_face": "LINER_FACE", "width": "BASE_W", "depth": "BASE_D",
         "outer_wall": "OUTER_WALL", "fit": "INSERT_FIT", "chamfer": "CHAMFER",
         "radius": "RADIUS", "slot": "SLOT", "top": "TOP+TONGUE_T/2",
-        "track_top": "TRACK_TOP", "track_bottom": "TRACK_BOTTOM", "floor": "FLOOR"
+        "track_top": "TRACK_TOP", "track_bottom": "TRACK_BOTTOM", "floor": "FLOOR",
+        "park": "PARK", "closed_stop_clearance": "CLOSED_STOP_CLEARANCE"
       }
     },
     {
