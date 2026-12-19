@@ -1,6 +1,7 @@
 {
   "constants": {
-    "NET_W": 38, "NET_D": 25, "NET_H": 48, "FLOOR": 2, "OUTER_W": 46, "OUTER_D": 29,
+    "NET_W": 38, "NET_D": 25, "NET_H": 48, "FLOOR": 2, "WALL": 2,
+    "OUTER_W": "NET_W+2*WALL", "OUTER_D": "NET_D+2*WALL",
     "CORNER_RADIUS": 2, "TOP": "FLOOR+NET_H", "RIM": "TOP+2.6",
     "RIBS": 54, "RIB_WIDTH": 0.9, "RIB_HEIGHT": 0.45, "RIB_DRIFT": 14,
     "RIB_START": 5, "RIB_END": "TOP-5", "RIB_TAPER": 0.8,
