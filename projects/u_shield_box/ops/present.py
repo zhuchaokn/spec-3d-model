@@ -1,4 +1,5 @@
 """Verify the assembled positions and save the two pieces in their print orientations."""
+from math import ceil
 from pathlib import Path
 
 import bmesh
@@ -33,8 +34,9 @@ def inspect(obj):
         raise ValueError(f"Invalid solid: {obj.name}")
 
 
-def surface(obj):
-    return BVHTree.FromPolygons([v.co/MM for v in obj.data.vertices],
+def surface(obj, offset=(0, 0, 0)):
+    shift = Vector(offset)
+    return BVHTree.FromPolygons([v.co/MM + shift for v in obj.data.vertices],
                                 [tuple(p.vertices) for p in obj.data.polygons])
 
 
@@ -71,25 +73,23 @@ def run(ctx):
     for obj in objs.values():
         inspect(obj)
     body = objs[p["body"]]
-    displays = [objs[p["opened"]], objs[p["closed"]]]
+    flat = objs[p["flat"]]
     fixed = surface(body)
-    for lid in displays:
-        count = len(fixed.overlap(surface(lid)))
-        print(f"FIT {body.name} / {lid.name}: {count} intersecting faces")
-        if count:
-            raise ValueError(f"Nominal lid intersects {body.name}")
+    # Sample just clear of the intentionally touching bearing surface and stop.
+    steps = ceil(p["travel"]/.5)
+    for i in range(steps+1):
+        offset = p["travel"]*i/steps
+        moving = surface(flat, (p["closed_x"]-.04-offset, 0, p["lid_z"]+.04))
+        if fixed.overlap(moving):
+            raise ValueError(f"Lid intersects body at {offset:.2f} mm from closed")
+    print(f"FIT {steps+1} poses from closed to fully removed")
 
     folder = Path(ctx.proj_dir, p["out_dir"])
     folder.mkdir(exist_ok=True)
-    flat = objs[p["flat"]]
     export_mm(body, folder/"body.stl")
-    export_mm(flat, folder/"tongue_pla.stl")
+    export_mm(flat, folder/"lid_pla.stl")
     bpy.ops.object.select_all(action="DESELECT")
 
-    for lid in displays:
-        mesh = lid.data
-        bpy.data.objects.remove(lid, do_unlink=True)
-        bpy.data.meshes.remove(mesh)
     body.color = (0.34,0.49,0.41,1)
     flat.color = (0.20,0.31,0.25,1)
     spacing = p["spacing"]*MM

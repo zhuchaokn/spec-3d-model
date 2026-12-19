@@ -1,7 +1,7 @@
-"""Cut the chamber, C tracks and paired assembly entry into a single textured blank."""
-from math import ceil, cos, hypot, radians, sin, tan
+"""Cut an open chamber and horizontal rails into a single textured blank."""
+from math import ceil, hypot
 
-from u_shield_geometry import RailPath, boolean, mesh_object, prism, ring_faces, rounded_rect, to_scene_units
+from u_shield_geometry import boolean, mesh_object, prism, ring_faces, rounded_rect, to_scene_units
 
 
 def textured_blank(name, p):
@@ -51,67 +51,33 @@ def rectangle(x0, x1, y0, y1):
     return [(x0,y0), (x1,y0), (x1,y1), (x0,y1)]
 
 
-def slot_profile(path, end, radius):
-    samples = [path.point(s) for s in path.samples(0, end, .12)]
-    lower = [(x-nx*radius, z-nz*radius) for x,z,nx,nz in samples]
-    upper = [(x+nx*radius, z+nz*radius) for x,z,nx,nz in reversed(samples)]
-    return lower+upper
-
-
-def entry_profile(p):
-    theta = radians(p["entry_angle"])
-    bottom = (p["entry_x"], p["entry_z"])
-    high = p["height"]+1.5
-    top = (bottom[0]+(high-bottom[1])*tan(theta), high)
-    nx, nz = cos(theta)*p["entry_width"]/2, -sin(theta)*p["entry_width"]/2
-    return [(bottom[0]-nx,bottom[1]-nz), (bottom[0]+nx,bottom[1]+nz),
-            (top[0]+nx,top[1]+nz), (top[0]-nx,top[1]-nz)]
-
-
-def notch_profile(p):
-    half = p["thumb_width"]/2
-    curve = []
-    for i in range(81):
-        y = half*(i/40-1)
-        t = 1-abs(y)/half
-        z = p["height"]-p["thumb_drop"]*t*t*(3-2*t)
-        curve.append((y,z))
-    return curve+[(half,p["height"]+1), (-half,p["height"]+1)]
-
-
 def run(ctx):
     p = ctx.params
-    w,d = p["net_w"]/2, p["net_d"]/2
-    high = p["height"]+2
-    path = RailPath(p)
+    w, d = p["net_w"]/2, p["net_d"]/2
+    left = -p["width"]/2
+    stop = p["width"]/2-p["stop_wall"]
+    slot_lower = p["net_top"]
+    slot_upper = slot_lower+p["slot"]
+    half_span = p["span"]/2
+    beyond = left-1
     body = textured_blank(ctx.name, p)
-    cavity = prism("Net chamber", rectangle(-w,w,-d,d), p["floor"], high)
-    boolean(body, cavity, "DIFFERENCE")
-    # Both turns use the same radius and section. Only their floor heights differ.
-    end = path.end+path.axis_z-p["right_floor"]
-    slot = prism("Continuous guide", slot_profile(path, end, p["slot"]/2),
-                 -p["span"]/2, p["span"]/2, plane="xz")
-    boolean(body, slot, "DIFFERENCE")
-    # Open the slot mouth down into the vertical channel. Cutting merely to
-    # the sliding plane leaves a strip of stock above the outside of the bend.
-    mouth_clear = d+.025
-    pocket_edge = w+p["radius"]+p["slot"]/2+.025
-    pocket_inner = w+p["radius"]-p["slot"]/2-.025
-    opening_floor = path.axis_z-.1
-    opening = [(w-.1,p["net_top"]), (pocket_inner,p["net_top"]),
-               (pocket_inner,opening_floor), (pocket_edge,opening_floor),
-               (pocket_edge,high), (w-.1,high)]
-    profile = notch_profile(p)
-    for sign in (-1,1):
-        rim = prism("Guide access clearance", [(sign*x,z) for x,z in opening],
-                    -mouth_clear, mouth_clear, plane="xz")
-        boolean(body, rim, "DIFFERENCE")
-        x0,x1 = sorted((sign*(pocket_edge-.15),sign*(p["width"]/2+2)))
-        notch = prism("Finger notch", profile, x0, x1, plane="yz")
-        boolean(body, notch, "DIFFERENCE")
-    # Open into the rail channel without breaking the exterior wall.
-    entry_span = p["span"]/2+p["entry_back_clearance"]
-    entry = prism("Aligned entry slots", entry_profile(p), -entry_span, entry_span, plane="xz")
-    boolean(body, entry, "DIFFERENCE")
 
+    cavity = prism("Net chamber", rectangle(-w,w,-d,d), p["floor"], p["height"]+1)
+    boolean(body, cavity, "DIFFERENCE")
+    # The lower cut defines both retaining grooves and their common end stop.
+    lower = prism("Sliding clearance", rectangle(beyond,stop,-half_span,half_span),
+                  slot_lower, slot_upper)
+    boolean(body, lower, "DIFFERENCE")
+    # Only narrow lips remain on the front and rear. An open top at the short
+    # ends keeps the entry and stop clear without a transverse bridge.
+    top = prism("Open rail center", rectangle(beyond,stop,-d,d),
+                slot_upper-.1, p["height"]+1)
+    boolean(body, top, "DIFFERENCE")
+
+    bevel = p["entry_bevel"]
+    entry_x = left+bevel
+    entry = [(beyond,-half_span-bevel), (left,-half_span-bevel), (entry_x,-half_span),
+             (entry_x,half_span), (left,half_span+bevel), (beyond,half_span+bevel)]
+    opening = prism("Flared rail entrance", entry, slot_lower, slot_upper)
+    boolean(body, opening, "DIFFERENCE")
     to_scene_units(body, ctx.center)
