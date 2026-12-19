@@ -1,6 +1,6 @@
 """Build the continuous bidirectional TPU tambour in print and assembled positions."""
 from bisect import bisect_right
-from math import asin, floor
+from math import floor
 
 from u_shield_geometry import RailPath, mesh_object, ring_faces, to_scene_units
 
@@ -28,8 +28,8 @@ def run(ctx):
     if mode == "flat":
         base, samples = -length/2, distances
     else:
-        end = (path.straight_in if mode == "open"
-               else path.straight_out+p["radius"]*asin(p["park"]))
+        end = (path.straight_in if mode == "open" else
+               path.end+path.axis_z-p["right_floor"]-p["stop_clearance"])
         base = end-length
         if base < 0:
             raise ValueError(f"{mode} tongue runs below storage by {-base:.3f} mm")

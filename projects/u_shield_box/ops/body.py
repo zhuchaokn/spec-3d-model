@@ -1,5 +1,5 @@
 """Cut the chamber, C tracks and paired assembly entry into a single textured blank."""
-from math import asin, ceil, cos, hypot, radians, sin, tan
+from math import ceil, cos, hypot, radians, sin, tan
 
 from u_shield_geometry import RailPath, boolean, chamfer_rect, mesh_object, prism, ring_faces, to_scene_units
 
@@ -86,7 +86,8 @@ def run(ctx):
     body = textured_blank(ctx.name, p)
     cavity = prism("Net chamber", rectangle(-w,w,-d,d), p["floor"], high)
     boolean(body, cavity, "DIFFERENCE")
-    end = path.straight_out+p["radius"]*asin(p["park"])+p["stop_clearance"]
+    # Both turns use the same radius and section. Only their floor heights differ.
+    end = path.end+path.axis_z-p["right_floor"]
     slot = prism("Continuous guide", slot_profile(path, end, p["slot"]/2),
                  -p["span"]/2, p["span"]/2, plane="xz")
     boolean(body, slot, "DIFFERENCE")
@@ -94,25 +95,18 @@ def run(ctx):
     # to the sliding surface. The same slot sweep rounds their top corners.
     mouth_clear = d+.025
     pocket_edge = w+p["radius"]+p["slot"]/2+.025
-    left_rim = prism("Left rim clearance",
-                      rectangle(-pocket_edge, -w+.1, -mouth_clear, mouth_clear),
-                      p["net_top"], high)
-    boolean(body, left_rim, "DIFFERENCE")
-    right_rim = prism("Right rim clearance",
-                      rectangle(w-.1,pocket_edge,-mouth_clear,mouth_clear), p["net_top"], high)
-    boolean(body, right_rim, "DIFFERENCE")
-    pocket = prism("Right pocket behind wall",
-                   rectangle(w+p["inner_wall"],pocket_edge,-mouth_clear,mouth_clear),
-                   p["height"]-p["right_pocket_depth"], high)
-    boolean(body, pocket, "DIFFERENCE")
+    profile = notch_profile(p)
+    for sign in (-1,1):
+        x0,x1 = sorted((sign*(w-.1),sign*pocket_edge))
+        rim = prism("Rim clearance", rectangle(x0,x1,-mouth_clear,mouth_clear),
+                    p["net_top"], high)
+        boolean(body, rim, "DIFFERENCE")
+        x0,x1 = sorted((sign*(pocket_edge-.15),sign*(p["width"]/2+2)))
+        notch = prism("Finger notch", profile, x0, x1, plane="yz")
+        boolean(body, notch, "DIFFERENCE")
     # Open into the rail channel without breaking the exterior wall.
     entry_span = p["span"]/2+p["entry_back_clearance"]
     entry = prism("Aligned entry slots", entry_profile(p), -entry_span, entry_span, plane="xz")
     boolean(body, entry, "DIFFERENCE")
 
-    profile = notch_profile(p)
-    for sign in (-1,1):
-        x0,x1 = sorted((sign*(pocket_edge-.15),sign*(p["width"]/2+2)))
-        notch = prism("Finger notch", profile, x0, x1, plane="yz")
-        boolean(body, notch, "DIFFERENCE")
     to_scene_units(body, ctx.center)
