@@ -1,7 +1,7 @@
 {
   "constants": {
     "NET_W": 38, "NET_D": 25, "NET_H": 46, "FLOOR": 2, "OUTER_W": 46, "OUTER_D": 29,
-    "CHAMFER": 1.1, "TOP": "FLOOR+NET_H", "RIM": 50.6,
+    "CORNER_RADIUS": 2, "TOP": "FLOOR+NET_H", "RIM": 50.6,
     "RIBS": 54, "RIB_WIDTH": 0.9, "RIB_HEIGHT": 0.45, "RIB_DRIFT": 14,
     "RIB_START": 5, "RIB_END": 43, "RIB_TAPER": 0.8,
     "THUMB_WIDTH": 20, "THUMB_DROP": 5.8, "RIGHT_POCKET_DEPTH": 10,
@@ -17,7 +17,7 @@
     {
       "name": "Box body", "op": "ops/body.py",
       "params": {
-        "width": "OUTER_W", "depth": "OUTER_D", "floor": "FLOOR", "height": "RIM", "chamfer": "CHAMFER",
+        "width": "OUTER_W", "depth": "OUTER_D", "floor": "FLOOR", "height": "RIM", "corner_radius": "CORNER_RADIUS",
         "net_w": "NET_W", "net_d": "NET_D", "net_top": "TOP",
         "ribs": "RIBS", "rib_width": "RIB_WIDTH", "rise": "RIB_HEIGHT", "drift": "RIB_DRIFT",
         "rib_start": "RIB_START", "rib_end": "RIB_END", "taper": "RIB_TAPER",

@@ -1,11 +1,12 @@
 """Cut the chamber, C tracks and paired assembly entry into a single textured blank."""
 from math import ceil, cos, hypot, radians, sin, tan
 
-from u_shield_geometry import RailPath, boolean, chamfer_rect, mesh_object, prism, ring_faces, to_scene_units
+from u_shield_geometry import RailPath, boolean, mesh_object, prism, ring_faces, rounded_rect, to_scene_units
 
 
 def textured_blank(name, p):
-    polygon = chamfer_rect(p["width"], p["depth"], p["chamfer"])
+    step = p["rib_width"]/5
+    polygon = rounded_rect(p["width"], p["depth"], p["corner_radius"], step)
     edges = [(b[0]-a[0], b[1]-a[1]) for a, b in zip(polygon, polygon[1:]+polygon[:1])]
     lengths = [hypot(*edge) for edge in edges]
     normals = [(dy/m, -dx/m) for (dx, dy), m in zip(edges, lengths, strict=True)]
@@ -13,7 +14,7 @@ def textured_blank(name, p):
     for i, ((x, y), (dx, dy), (nx, ny), span) in enumerate(zip(polygon, edges, normals, lengths, strict=True)):
         px, py = normals[i-1]
         dot = 1+px*nx+py*ny
-        sections = ceil(span/(p["rib_width"]/5))
+        sections = ceil(span/step)
         for sample in range(sections):
             t = sample/sections
             ox, oy = (nx, ny) if sample else ((nx+px)/dot, (ny+py)/dot)

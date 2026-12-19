@@ -50,10 +50,19 @@ def prism(name, polygon, lo, hi, plane="xy"):
     return mesh_object(name, vertices, faces)
 
 
-def chamfer_rect(width, depth, cut):
+def rounded_rect(width, depth, radius, step):
+    """CCW outline with tangent quarter circles sized by perimeter sampling."""
     a, b = width/2, depth/2
-    return [(-a+cut,-b), (a-cut,-b), (a,-b+cut), (a,b-cut),
-            (a-cut,b), (-a+cut,b), (-a,b-cut), (-a,-b+cut)]
+    corners = ((a-radius, -b+radius), (a-radius, b-radius),
+               (-a+radius, b-radius), (-a+radius, -b+radius))
+    quarter = math.pi/2
+    sections = math.ceil(quarter*radius/step)
+    outline = []
+    for index, (x,y) in enumerate(corners):
+        for i in range(sections+1):
+            angle = quarter*(index-1+i/sections)
+            outline.append((x+radius*math.cos(angle), y+radius*math.sin(angle)))
+    return outline
 
 
 def boolean(obj, tool, operation):
