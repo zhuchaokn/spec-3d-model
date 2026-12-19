@@ -28,7 +28,7 @@ svg { display: block; width: 340px; margin: 0 auto; }
 .track { stroke: #776744; stroke-width: 8; opacity: .5; fill: none; }
 .top-track { fill: #b4a687; stroke: #675b44; stroke-width: .7; }
 .grip { fill: #385946; stroke: #254534; }
-.grip-edge { stroke: #385946; stroke-width: 5.5; fill: none; }
+.dim-fill { fill: #fbfaf5; }
 .sheet { stroke: #2f5a42; stroke-width: 3; fill: none; }
 .empty { fill: #fbfaf5; stroke: #728170; }
 .guide { fill: none; stroke: #8e5b40; stroke-width: .85; }
@@ -41,154 +41,105 @@ svg { display: block; width: 340px; margin: 0 auto; }
 <body>
 <main>
   <header>
-    <h1>侧壁收纳式滑盖盒</h1>
-    <p>一体外壳 · 环绕浅螺旋纹 · 净腔 38 × 25 × 46 mm<br>等比例 5 px/mm</p>
+    <h1>一体式卷帘滑盖盒</h1>
+    <p>一体盒身 · 斜槽装舌片 · 净腔 38 × 25 × 46 mm<br>总图 5 px/mm，局部放大图单独标注。</p>
   </header>
   <div class="grid">
     <figure>
-      <figcaption>正剖面 · 加厚边停在左侧</figcaption>
+      <figcaption>正剖面 · 全开</figcaption>
       <div class="drawing">
-        <svg viewBox="0 0 340 336" role="img" aria-label="全开时推手完全停在左壁，右侧仅保留顶部十毫米收口腔">
-          <path class="body" d="M55 298V76.5H60V288H70V67Q70 61 75 58V288H265V58Q270 61 270 67V288H280V76.5H285V298Z"/>
-          <rect class="body" x="270.6" y="97.5" width="9.4" height="190.5"/>
-          <path class="track" d="M65 287V66.5A10 10 0 0 1 75 56.5M265 56.5A10 10 0 0 1 275 66.5"/>
-          <path class="sheet" d="M65 286V66.5A10 10 0 0 1 66.5 61.232"/>
-          <path class="grip-edge" d="M65 68.45V66.5A10 10 0 0 1 66.5 61.232"/>
-          <path class="guide" d="M75 52V29M265 52V29M75 30H265M65 170H102L116 187H164M55 298V317M75 298V317M55 315H75M265 298V317M285 298V317M265 315H285"/>
-          <text class="mm" x="170" y="22">38 全净口</text>
-          <text class="label" x="115" y="204">舌片收进左壁</text>
-          <text class="mm" x="65" y="330">4</text>
-          <text class="mm" x="275" y="330">4</text>
+        <svg viewBox="0 0 340 335" role="img" aria-label="48.5 毫米长的舌片全部收进左夹层，舌片前缘停在盒口左侧">
+          <path class="body" d="M55 298V74H60V293.25H70V64H75V288H265V64H270V95H280V74H285V298Z"/>
+          <path class="track" d="M65 292V64.25A10 10 0 0 1 75 54.25H265A10 10 0 0 1 275 64.25"/>
+          <path class="sheet" d="M65 291.04V64.25A10 10 0 0 1 75 54.25"/>
+          <path class="guide" d="M75 47V32M265 47V32M75 34H265M66 164H97L115 180H158M275 75H249L234 112H194"/>
+          <text class="mm" x="170" y="25">38 全净口</text>
+          <text class="label" x="113" y="195">48.5 舌片收进左壁</text>
+          <text class="label" x="141" y="126">右侧 10 深收口</text>
+          <text class="mm" x="64" y="322">局部底厚 0.95</text>
         </svg>
       </div>
-      <p>舌片的加厚边完全停在左框内，开口上方完整露出。</p>
+      <p>舌片前缘停在左侧圆弧的最高点，开口完全露出。尾端距左夹层底约 0.44 mm。</p>
     </figure>
     <figure>
-      <figcaption>正剖面 · 加厚边停在右侧</figcaption>
+      <figcaption>正剖面 · 全闭</figcaption>
       <div class="drawing">
-        <svg viewBox="0 0 340 336" role="img" aria-label="全闭时推手完全停在右侧四毫米侧框内，舌片两端沿圆弧过渡">
-          <path class="body" d="M55 298V76.5H60V288H70V67Q70 61 75 58V288H265V58Q270 61 270 67V288H280V76.5H285V298Z"/>
-          <rect class="body" x="270.6" y="97.5" width="9.4" height="190.5"/>
-          <path class="track" d="M65 287V66.5A10 10 0 0 1 75 56.5H265A10 10 0 0 1 275 66.5"/>
-          <path class="sheet" d="M65 75.6V66.5A10 10 0 0 1 75 56.5H265A10 10 0 0 1 273.5 61.232"/>
-          <path class="grip-edge" d="M267.63 56.85A10 10 0 0 1 273.5 61.232"/>
-          <path class="guide" d="M65 44V29M275 37V29M65 30H275M269 26L275 30L269 34M70 60L92 86H119M270 60L249 86H222M75 58H135M75 288H135M129 58V288"/>
-          <text class="mm" x="170" y="22">沿轨行程约 42.1</text>
-          <text class="label" x="99" y="103">R2</text>
-          <text class="label" x="225" y="103">R2</text>
-          <text class="mm" x="142" y="176">46</text>
+        <svg viewBox="0 0 340 335" role="img" aria-label="卷帘舌片沿顶部导轨跨过开口，前缘刚过右侧盒口">
+          <path class="body" d="M55 298V74H60V293.25H70V64H75V288H265V64H270V95H280V74H285V298Z"/>
+          <path class="track" d="M65 292V64.25A10 10 0 0 1 75 54.25H265A10 10 0 0 1 275 64.25"/>
+          <path class="sheet" d="M65 90.88V64.25A10 10 0 0 1 75 54.25H265A10 10 0 0 1 273.5 58.982"/>
+          <path class="guide" d="M276 60L299 85V111M75 58H124M75 288H124M120 58V288M79 35H262M255 29L262 35L255 41"/>
+          <text class="mm" x="170" y="26">向右拉合</text>
+          <text class="mm" x="135" y="176">46</text>
+          <text class="label" x="240" y="127">右侧盲槽</text>
         </svg>
       </div>
-      <p>右侧只留顶部 10 mm 收口腔。前后两条导轨的盲槽止挡限制舌片继续滑入。</p>
+      <p>舌片前缘越过右侧盒口约 1.7 mm，右侧盲槽负责限位。</p>
     </figure>
     <figure>
-      <figcaption>俯视 · 全开</figcaption>
+      <figcaption>俯视 · 两条斜装槽</figcaption>
       <div class="drawing">
-        <svg viewBox="0 0 340 270" role="img" aria-label="推手完全位于左边四毫米的侧框内，盒口净宽三十八、进深二十五毫米">
+        <svg viewBox="0 0 340 270" role="img" aria-label="前后轨上的两个对齐斜槽，从盒口上方同时装入舌片的两条边">
           <path class="body" d="M55 85.5L60.5 80H279.5L285 85.5V219.5L279.5 225H60.5L55 219.5Z"/>
-          <path class="hardware" d="M55 85.5L60.5 80H75V225H60.5L55 219.5ZM265 80H279.5L285 85.5V219.5L279.5 225H265Z"/>
           <rect class="empty" x="75" y="90" width="190" height="125"/>
           <path class="top-track" d="M75 85H265V90H75ZM75 215H265V220H75Z"/>
-          <path class="hidden" d="M60 152.5H75M265 152.5H280"/>
-          <rect class="grip" x="62.25" y="86" width="6.6" height="133" rx="1"/>
-          <path class="guide" d="M75 88V49M265 88V49M75 51H265M265 90H308M265 215H308M306 90V215M65 176V245H132M172 87.5L197 108H231M174 217.5L196 197H231"/>
-          <text class="mm" x="170" y="43">38</text>
-          <text class="mm" x="320" y="157">25</text>
-          <text class="label" x="184" y="124">后侧导轨</text>
-          <text class="label" x="184" y="192">前侧导轨</text>
-          <text class="label" x="134" y="249">全宽加厚边</text>
+          <path class="dim-fill" d="M92 85H103L100 90H89ZM92 220H103L100 215H89Z"/>
+          <path class="guide" d="M98 87L126 58H174M98 218L126 245H174M240 125H131M138 119L131 125L138 131"/>
+          <text class="label" x="125" y="52">后轨斜装槽</text>
+          <text class="label" x="125" y="262">前轨斜装槽</text>
+          <text class="label" x="137" y="153">舌片尾端朝左送入</text>
         </svg>
       </div>
-      <p>两段虚线标出外壳内的内衬接缝。带舌片的内衬从顶部装入，外壳外侧是一整圈。</p>
+      <p>两道斜槽的净宽均为 2 mm。舌片两边同时对准前、后槽口，再进入导轨。</p>
     </figure>
     <figure>
-      <figcaption>俯视 · 全闭</figcaption>
+      <figcaption>一条顶轨 · 斜槽局部放大</figcaption>
       <div class="drawing">
-        <svg viewBox="0 0 340 270" role="img" aria-label="无刻字盖面，推手完全位于右侧边框">
-          <path class="body" d="M55 85.5L60.5 80H279.5L285 85.5V219.5L279.5 225H60.5L55 219.5Z"/>
-          <path class="hardware" d="M55 85.5L60.5 80H75V225H60.5L55 219.5ZM265 80H279.5L285 85.5V219.5L279.5 225H265Z"/>
-          <rect class="door" x="66.5" y="86" width="207" height="133"/>
-          <path class="track" d="M75 87H265M75 218H265"/>
-          <path class="hidden" d="M75 89V217M265 89V217"/>
-          <rect class="grip" x="266.9" y="86" width="8.94" height="133" rx="1"/>
-          <path class="guide" d="M55 81V49M285 81V49M55 51H285M275 176V245H234"/>
-          <text class="mm" x="170" y="43">46 主体外宽</text>
-          <text class="label" x="143" y="249">全宽加厚边</text>
+        <svg viewBox="0 0 340 230" role="img" aria-label="二毫米宽的装配槽斜向进入横向工作槽">
+          <path class="body" d="M51 44H160L135 80H51ZM208 44H288V80H183Z"/>
+          <path class="body" d="M51 120H288V158H51Z"/>
+          <path class="guide" d="M195 34L139 114H69M146 108L139 114L151 114M153 60L186 83M148 66L158 53M181 89L191 77M288 80H311M288 120H311M309 80V120"/>
+          <text class="mm" x="177" y="102">2.0</text>
+          <text class="mm" x="318" y="102">2.0</text>
+          <text class="label" x="211" y="29">入片方向</text>
+          <text class="label" x="56" y="177">左 ← 入夹层</text>
+          <text class="label" x="202" y="177">放大 20 px/mm</text>
         </svg>
       </div>
-      <p>深色是舌片前缘的加厚段，沿前后方向与舌片同宽。盖面留白。</p>
+      <p>斜装槽只切开局部上唇，下唇连续承托。槽的 2 mm 尺寸沿入片方向的法线量。</p>
     </figure>
     <figure>
-      <figcaption>盒口横剖面 · 前后 C 形导轨</figcaption>
+      <figcaption>左视 · 指槽加宽</figcaption>
       <div class="drawing">
-        <svg viewBox="0 0 340 200" role="img" aria-label="沿前后方向切开盒口，两条 C 形槽从上下限住舌片边缘，槽唇不伸到净开口内">
-          <path class="body" d="M97.5 57H102.5V141H97.5ZM237.5 57H242.5V141H237.5Z"/>
-          <path class="top-track" d="M102.5 57H107.5V63H102.5ZM102.5 71H107.5V141H103.5V77H102.5Z
-                                   M237.5 57H232.5V63H237.5ZM237.5 71H232.5V141H236.5V77H237.5Z"/>
-          <rect class="door" x="103.5" y="68" width="133" height="3"/>
-          <path class="guide" d="M104 60L87 39H47M104 67L72 89H31M106 72L79 105H44M170 68V38H252
-                                 M107.5 140V165M232.5 140V165M107.5 163H232.5"/>
-          <text class="label" x="47" y="33">上唇</text>
-          <text class="label" x="9" y="103">C 形槽</text>
-          <text class="label" x="43" y="120">下唇</text>
-          <text class="label" x="207" y="30">舌片 26.6</text>
-          <text class="mm" x="170" y="180">25 净开口</text>
-        </svg>
-      </div>
-      <p>舌片前后各嵌进槽 0.8 mm。上下槽唇托住舌片边沿，中间保留完整净口。</p>
-    </figure>
-    <figure>
-      <figcaption>装配横剖面 · 外壳与内衬</figcaption>
-      <div class="drawing">
-        <svg viewBox="0 0 340 270" role="img" aria-label="一体外壳环绕整圈，前后内衬从顶部装进去，内外之间保留夹层">
-          <path class="body" fill-rule="evenodd" d="M55 85.5L60.5 80H279.5L285 85.5V219.5L279.5 225H60.5L55 219.5Z
-          M60 87.6L62.6 85H277.4L280 87.6V217.4L277.4 220H62.6L60 217.4Z"/>
-          <path class="hardware" d="M70 152.5V86H270V152.5H265V90H75V152.5Z"/>
-          <path class="door" d="M70 152.5V219H270V152.5H265V215H75V152.5Z"/>
-          <path class="guide" d="M58 177L40 201V246H115M80 88L100 51H156M65 131L98 120H136M275 131L242 120H207"/>
-          <text class="label" x="119" y="250">一件外壳</text>
-          <text class="label" x="157" y="55">内衬从顶部装入</text>
-          <text class="label" x="98" y="111">左夹层</text>
-          <text class="label" x="207" y="111">右夹层</text>
-        </svg>
-      </div>
-      <p>外壳环壁和底一体打印。前后内衬的接缝留在外壳里面。</p>
-    </figure>
-    <figure>
-      <figcaption>正视 · 浅螺旋纹</figcaption>
-      <div class="drawing">
-        <svg viewBox="0 0 340 336" role="img" aria-label="正面连续的斜纹跨过四个倒角，外壳没有分缝">
-          <defs>
-            <pattern id="front-wrap" width="13.65" height="240" patternUnits="userSpaceOnUse" patternTransform="matrix(1 0 -0.368421 1 0 0)">
-              <path class="texture" d="M6.825 0V240"/>
-            </pattern>
-          </defs>
-          <rect class="body" x="55" y="58" width="230" height="240"/>
-          <rect x="55" y="83" width="230" height="190" fill="url(#front-wrap)"/>
-          <path class="guide" d="M60.5 58V298M279.5 58V298M55 298V318M285 298V318M55 315H285"/>
-          <text class="mm" x="170" y="330">46 主体外宽</text>
-        </svg>
-      </div>
-      <p>凸纹从底部向上沿外周偏移，形成约 20° 的斜纹。四面排满一圈。</p>
-    </figure>
-    <figure>
-      <figcaption>左视 · 连续外壳</figcaption>
-      <div class="drawing">
-        <svg viewBox="0 0 340 336" role="img" aria-label="左侧斜纹与前后外壁的纹理连续，外侧没有接缝">
+        <svg viewBox="0 0 340 335" role="img" aria-label="左侧和右侧指槽对称，指槽加宽到二十毫米">
           <defs>
             <pattern id="side-wrap" width="13.65" height="240" patternUnits="userSpaceOnUse" patternTransform="matrix(1 0 -0.368421 1 0 0)">
               <path class="texture" d="M9.82 0V240"/>
             </pattern>
           </defs>
-          <path class="body" d="M83.5 47.5H118.5C131 47.5 143.5 76.5 156 76.5S181 47.5 193.5 47.5H228.5V298H83.5Z"/>
+          <path class="body" d="M83.5 45H106C122.67 45 139.33 74 156 74S189.33 45 206 45H228.5V298H83.5Z"/>
           <rect x="83.5" y="83" width="145" height="190" fill="url(#side-wrap)"/>
-          <path class="guide" d="M89 47.5V298M223 47.5V298M156 76.5L243 47.5H282"/>
-          <text class="label" x="243" y="40">指槽深 5.8</text>
-          <path class="guide" d="M83.5 298V317M228.5 298V317M83.5 315H228.5"/>
-          <text class="mm" x="156" y="330">29 主体外深</text>
+          <path class="guide" d="M106 45V23M206 45V23M106 25H206M156 74L245 45H297"/>
+          <text class="mm" x="156" y="18">指槽宽 20</text>
+          <text class="label" x="244" y="37">深 5.8</text>
         </svg>
       </div>
-      <p>左右指槽对称加深。外壳从底到顶一体打印，斜纹跨过倒角接续。</p>
+      <p>指槽两边各向外加宽约 2.5 mm。螺旋纹在一体外壳上连续环绕。</p>
+    </figure>
+    <figure>
+      <figcaption>舌片展开 · 厚条与薄连接</figcaption>
+      <div class="drawing">
+        <svg viewBox="0 0 340 230" role="img" aria-label="舌片由一体成形的厚条和薄连接段组成，正视厚条横贯舌片全宽">
+          <rect class="door" x="50" y="108" width="240" height="40" rx="1"/>
+          <path class="grip" d="M58 88H117L118 108H57ZM130 88H189L190 108H129ZM202 88H261L262 108H201Z"/>
+          <path class="guide" d="M57 87V59M117 88V59M57 61H117M290 88H303M290 148H303M301 88V148M120 108L111 168H70"/>
+          <text class="mm" x="87" y="54">厚条长 1.5</text>
+          <text class="mm" x="317" y="121">1.5 厚</text>
+          <text class="label" x="34" y="186">0.3 长薄段 · 厚 1.0</text>
+          <text class="label" x="193" y="209">放大 40 px/mm</text>
+        </svg>
+      </div>
+      <p>粗的一段和细的一段在同一张舌片上交替。先试打确认 0.3 mm 薄段和 R2 弯折。</p>
     </figure>
   </div>
 </main>

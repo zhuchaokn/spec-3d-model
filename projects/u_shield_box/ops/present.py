@@ -82,27 +82,20 @@ def run(ctx):
     bpy.context.view_layer.update()
     for obj in objs.values():
         inspect(obj)
-    pieces = [objs[name] for name in p["parts"]]
+    body = objs[p["body"]]
     displays = [objs[p["opened"]], objs[p["closed"]]]
-    for part in pieces:
-        fixed = surface(part)
-        for lid in displays:
-            overlap = fixed.overlap(surface(lid))
-            count = len(overlap)
-            print(f"FIT {part.name} / {lid.name}: {count} intersecting faces")
-            if count:
-                for a, b in overlap[:4]:
-                    print([tuple(round(c/MM, 4) for c in part.data.vertices[i].co)
-                           for i in part.data.polygons[a].vertices][:8],
-                          [tuple(round(c/MM, 4) for c in lid.data.vertices[i].co)
-                           for i in lid.data.polygons[b].vertices])
-                raise ValueError(f"Nominal lid intersects {part.name}")
+    fixed = surface(body)
+    for lid in displays:
+        count = len(fixed.overlap(surface(lid)))
+        print(f"FIT {body.name} / {lid.name}: {count} intersecting faces")
+        if count:
+            raise ValueError(f"Nominal lid intersects {body.name}")
 
     folder = Path(ctx.proj_dir, p["out_dir"])
     folder.mkdir(exist_ok=True)
     flat = objs[p["flat"]]
-    for part, file in zip([*pieces, flat], ("shell", "rear_guide", "front_guide", "tongue_tpu"), strict=True):
-        export_mm(part, folder/f"{file}.stl")
+    export_mm(body, folder/"body.stl")
+    export_mm(flat, folder/"tongue_tpu.stl")
     bpy.ops.object.select_all(action="DESELECT")
 
     storage = collection("Printable part · flat TPU tongue")
@@ -110,16 +103,14 @@ def run(ctx):
     storage.hide_viewport = True
     storage.hide_render = True
 
-    palette = [(0.34,0.49,0.41,1), (0.62,0.69,0.61,1), (0.62,0.69,0.61,1)]
+    body.color = (0.34,0.49,0.41,1)
     spacing = p["spacing"]*MM
     for state, lid, factor in zip(("01 · Open", "02 · Closed"), displays, (-.5, .5), strict=True):
         group = collection(state)
         offset = factor*spacing
-        for part, color in zip(pieces, palette, strict=True):
-            obj = part if factor < 0 else part.copy()
-            obj.color = color
-            obj.location.x = offset
-            put_in(obj, group)
+        obj = body if factor < 0 else body.copy()
+        obj.location.x = offset
+        put_in(obj, group)
         lid.color = (0.20,0.31,0.25,1)
         lid.location.x = offset
         put_in(lid, group)

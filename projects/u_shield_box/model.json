@@ -1,72 +1,61 @@
 {
   "constants": {
-    "NET_W": 38, "NET_D": 25, "NET_H": 46, "FLOOR": 2,
-    "INNER_WALL": 1, "SIDE_GAP": 2, "OUTER_WALL": 1,
-    "LINER_FACE": 0.8, "FACE_FIT": 0.2, "INSERT_FIT": 0.06,
-    "BASE_W": "NET_W+2*(INNER_WALL+SIDE_GAP+OUTER_WALL)",
-    "BASE_D": "NET_D+2*(LINER_FACE+FACE_FIT+OUTER_WALL)",
-    "CHAMFER": 1.1, "TOP": "FLOOR+NET_H",
+    "NET_W": 38, "NET_D": 25, "NET_H": 46, "FLOOR": 2, "OUTER_W": 46, "OUTER_D": 29,
+    "CHAMFER": 1.1, "TOP": "FLOOR+NET_H", "RIM": 50.6,
     "RIBS": 54, "RIB_WIDTH": 0.9, "RIB_HEIGHT": 0.45, "RIB_DRIFT": 14,
     "RIB_START": 5, "RIB_END": 43, "RIB_TAPER": 0.8,
-    "THUMB_WIDTH": 15, "THUMB_DROP": 5.8, "RIGHT_POCKET_DEPTH": 10,
-    "RADIUS": 2, "SLOT": 1.6, "TRACK_TOP": "TOP+2.1", "TRACK_BOTTOM": 2.18,
-    "TONGUE_L": 45, "TONGUE_W": 26.6, "TONGUE_T": 0.6,
-    "LEAD_L": 1.5, "LEAD_T": 1.1, "LEAD_BLEND": 0.35,
-    "PARK": 0.85, "CLOSED_STOP_CLEARANCE": 0.35, "PREVIEW_SPACING": 65
+    "THUMB_WIDTH": 20, "THUMB_DROP": 5.8, "RIGHT_POCKET_DEPTH": 10,
+    "RADIUS": 2, "SLOT": 2, "SLOT_SPAN": 27, "TRACK_BOTTOM": 0.95,
+    "ENTRY_WIDTH": 2, "ENTRY_ANGLE": 35, "ENTRY_X": -16, "ENTRY_Z": 49.25,
+    "TONGUE_L": 48.5, "TONGUE_W": 26.6, "WEB_T": 1.0, "SLAT_T": 1.5,
+    "SLAT_L": 1.5, "WEB_L": 0.3, "SLAT_BEVEL": 0.075,
+    "PATH_TOP": "TOP+SLAT_T/2", "PARK": 0.85, "CLOSED_STOP_CLEARANCE": 0.35,
+    "PREVIEW_SPACING": 65
   },
   "nodes": [
     {
-      "name": "Shell", "op": "ops/spiral_shell.py",
+      "name": "Box body", "op": "ops/body.py",
       "params": {
-        "width": "BASE_W", "depth": "BASE_D", "floor": "FLOOR",
-        "height": "TRACK_TOP", "wall": "OUTER_WALL", "chamfer": "CHAMFER",
+        "width": "OUTER_W", "depth": "OUTER_D", "floor": "FLOOR", "height": "RIM", "chamfer": "CHAMFER",
+        "net_w": "NET_W", "net_d": "NET_D",
         "ribs": "RIBS", "rib_width": "RIB_WIDTH", "rise": "RIB_HEIGHT", "drift": "RIB_DRIFT",
         "rib_start": "RIB_START", "rib_end": "RIB_END", "taper": "RIB_TAPER",
-        "thumb_width": "THUMB_WIDTH", "thumb_drop": "THUMB_DROP",
-        "right_pocket_depth": "RIGHT_POCKET_DEPTH",
-        "right_fill_inner": "NET_W/2+INNER_WALL+2*INSERT_FIT"
+        "thumb_width": "THUMB_WIDTH", "thumb_drop": "THUMB_DROP", "right_pocket_depth": "RIGHT_POCKET_DEPTH",
+        "top": "PATH_TOP", "track_bottom": "TRACK_BOTTOM", "radius": "RADIUS", "slot": "SLOT", "span": "SLOT_SPAN",
+        "entry_x": "ENTRY_X", "entry_z": "ENTRY_Z", "entry_width": "ENTRY_WIDTH", "entry_angle": "ENTRY_ANGLE",
+        "park": "PARK", "stop_clearance": "CLOSED_STOP_CLEARANCE"
       }
     },
     {
-      "name": "Rear guide insert", "op": "ops/liner.py", "params": {
-        "net_w": "NET_W", "net_d": "NET_D", "inner_wall": "INNER_WALL",
-        "liner_face": "LINER_FACE", "width": "BASE_W", "depth": "BASE_D",
-        "outer_wall": "OUTER_WALL", "fit": "INSERT_FIT", "chamfer": "CHAMFER",
-        "radius": "RADIUS", "slot": "SLOT", "top": "TOP+TONGUE_T/2",
-        "track_top": "TRACK_TOP", "track_bottom": "TRACK_BOTTOM", "floor": "FLOOR",
-        "park": "PARK", "closed_stop_clearance": "CLOSED_STOP_CLEARANCE"
+      "name": "Tongue as printed", "op": "ops/tongue.py",
+      "params": {
+        "mode": "flat", "net_w": "NET_W", "radius": "RADIUS", "top": "PATH_TOP",
+        "track_bottom": "TRACK_BOTTOM", "park": "PARK", "length": "TONGUE_L", "width": "TONGUE_W",
+        "slat": "SLAT_L", "web": "WEB_L", "thick": "SLAT_T", "thin": "WEB_T", "bevel": "SLAT_BEVEL"
       }
     },
     {
-      "name": "Front guide insert", "op": "ops/reflect.py", "target": ["Rear guide insert"]
-    },
-    {
-      "name": "Tongue as printed", "op": "ops/tongue.py", "params": {
-        "mode": "flat", "net_w": "NET_W", "radius": "RADIUS", "top": "TOP+TONGUE_T/2",
-        "track_bottom": "TRACK_BOTTOM", "park": "PARK", "length": "TONGUE_L",
-        "width": "TONGUE_W", "thick": "TONGUE_T", "lead": "LEAD_L", "lead_thick": "LEAD_T", "blend": "LEAD_BLEND"
+      "name": "Open lid", "op": "ops/tongue.py",
+      "params": {
+        "mode": "open", "net_w": "NET_W", "radius": "RADIUS", "top": "PATH_TOP",
+        "track_bottom": "TRACK_BOTTOM", "park": "PARK", "length": "TONGUE_L", "width": "TONGUE_W",
+        "slat": "SLAT_L", "web": "WEB_L", "thick": "SLAT_T", "thin": "WEB_T", "bevel": "SLAT_BEVEL"
       }
     },
     {
-      "name": "Open lid", "op": "ops/tongue.py", "params": {
-        "mode": "open", "net_w": "NET_W", "radius": "RADIUS", "top": "TOP+TONGUE_T/2",
-        "track_bottom": "TRACK_BOTTOM", "park": "PARK", "length": "TONGUE_L",
-        "width": "TONGUE_W", "thick": "TONGUE_T", "lead": "LEAD_L", "lead_thick": "LEAD_T", "blend": "LEAD_BLEND"
-      }
-    },
-    {
-      "name": "Closed lid", "op": "ops/tongue.py", "params": {
-        "mode": "closed", "net_w": "NET_W", "radius": "RADIUS", "top": "TOP+TONGUE_T/2",
-        "track_bottom": "TRACK_BOTTOM", "park": "PARK", "length": "TONGUE_L",
-        "width": "TONGUE_W", "thick": "TONGUE_T", "lead": "LEAD_L", "lead_thick": "LEAD_T", "blend": "LEAD_BLEND"
+      "name": "Closed lid", "op": "ops/tongue.py",
+      "params": {
+        "mode": "closed", "net_w": "NET_W", "radius": "RADIUS", "top": "PATH_TOP",
+        "track_bottom": "TRACK_BOTTOM", "park": "PARK", "length": "TONGUE_L", "width": "TONGUE_W",
+        "slat": "SLAT_L", "web": "WEB_L", "thick": "SLAT_T", "thin": "WEB_T", "bevel": "SLAT_BEVEL"
       }
     },
     {
       "name": "Preview", "op": "ops/present.py",
-      "target": ["Shell", "Rear guide insert", "Front guide insert", "Tongue as printed", "Open lid", "Closed lid"],
+      "target": ["Box body", "Tongue as printed", "Open lid", "Closed lid"],
       "params": {
-        "parts": ["Shell", "Rear guide insert", "Front guide insert"], "flat": "Tongue as printed",
-        "opened": "Open lid", "closed": "Closed lid", "spacing": "PREVIEW_SPACING", "out_dir": "output"
+        "body": "Box body", "flat": "Tongue as printed", "opened": "Open lid",
+        "closed": "Closed lid", "spacing": "PREVIEW_SPACING", "out_dir": "output"
       }
     }
   ]

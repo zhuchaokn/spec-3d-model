@@ -39,8 +39,12 @@ def ring_faces(size, count):
 def prism(name, polygon, lo, hi, plane="xy"):
     if plane == "xy":
         vertices = [(a, b, t) for t in (lo, hi) for a, b in polygon]
-    else:
+    elif plane == "xz":
         vertices = [(a, t, b) for t in (lo, hi) for a, b in polygon]
+    elif plane == "yz":
+        vertices = [(t, a, b) for t in (lo, hi) for a, b in polygon]
+    else:
+        raise ValueError(f"Unsupported extrusion plane: {plane}")
     n = len(polygon)
     faces = ring_faces(n, 2) + [tuple(reversed(range(n))), tuple(range(n, 2*n))]
     return mesh_object(name, vertices, faces)
