@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111b19">
+<meta name="description" content="一只带圆角和螺旋纹的小型收纳盒。拖动 3D 模型，观看卷帘滑盖沿轨道开合，下载双盘 3MF 打印文件。">
+<title>卷帘小盒｜小型收纳盒</title>
+<link rel="icon" href="./favicon.png" type="image/png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="nav frame">
+  <a class="wordmark" href="#top"><span class="mark" aria-hidden="true"></span>卷帘小盒</a>
+  <nav aria-label="页面导航"><a href="#mechanism">结构</a><a href="#print">打印文件 <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main id="top">
+  <section class="hero frame" aria-labelledby="title">
+    <div class="intro">
+      <h1 id="title">卷帘小盒<span class="period">。</span></h1>
+      <p class="lead">滑盖藏进侧壁的小型收纳盒。</p>
+      <p class="description">柔性滑盖沿两条导轨下转，给盒口腾出完整的取放空间。盒身四角圆润，浅螺旋纹连续绕过四面。</p>
+      <div class="actions">
+        <button class="primary" data-print type="button">下载 3MF <span aria-hidden="true">↓</span></button>
+        <button class="text-button" id="demo" type="button" disabled>看盖子开合 <span aria-hidden="true">→</span></button>
+      </div>
+      <dl class="size"><div><dt>内部净尺寸</dt><dd>38 × 25 × 48 <small>mm</small></dd></div><div><dt>独立打印件</dt><dd>2 <small>件</small></dd></div></dl>
+    </div>
+    <div class="viewer" id="viewer" data-ready="false">
+      <div class="stage" id="stage" aria-label="可拖动旋转的小型收纳盒三维模型">
+        <div class="grid-plane" aria-hidden="true"></div>
+        <p class="loading" id="loading" role="status">正在载入 3D 模型…</p>
+      </div>
+      <div class="view-top">
+        <div class="modes" aria-label="模型视图">
+          <button id="assembled" type="button" aria-pressed="true" disabled>开合演示</button>
+          <button id="parts" type="button" aria-pressed="false" disabled>分件查看</button>
+        </div>
+        <button class="reset" id="reset" type="button" disabled>复位</button>
+      </div>
+      <div class="view-bottom">
+        <div class="range-row">
+          <button id="play" class="play" type="button" disabled>暂停</button>
+          <label class="sr-only" for="slide">滑盖开合程度</label>
+          <input id="slide" type="range" min="0" max="100" value="0" disabled>
+          <output id="state" for="slide">全闭</output>
+        </div>
+        <div class="hint">拖动旋转模型 <span aria-hidden="true">·</span> 拉动进度查看开合</div>
+      </div>
+    </div>
+  </section>
+  <section id="mechanism" class="details frame" aria-labelledby="mechanism-title">
+    <div class="section-heading"><h2 id="mechanism-title">看一眼它的结构</h2></div>
+    <div class="features">
+      <article><h3>卷帘藏入侧壁</h3><p>柔性盖沿弧形导轨下转。全开时盒口完全露出，零碎小物可以直接拿取。</p></article>
+      <article><h3>一体式圆角盒身</h3><p>四角做 R2 圆角，浅螺旋纹连续绕过四面。盒身与两条导轨一体成形。</p></article>
+      <article><h3>滑盖单独打印</h3><p>舌片用 TPU 打印，厚条以薄段相连。装配时，将它沿顶部斜槽送入双轨。</p></article>
+    </div>
+  </section>
+  <section id="print" class="print frame" aria-labelledby="print-title">
+    <div class="print-card">
+      <div><h2 id="print-title">把它打印出来</h2><p>3MF 包含独立的 PLA 盒身盘和 TPU 滑盖盘，已按 Bambu Lab P2S、0.4 mm 喷嘴、0.16 mm 层高切片。</p></div>
+      <button class="primary" data-print type="button">下载双盘 3MF <span aria-hidden="true">↓</span></button>
+    </div>
+  </section>
+</main>
+<footer class="frame"><span>卷帘小盒</span><a href="#top">返回顶部 ↑</a></footer>
+<p id="download-status" class="download-status" role="status" hidden></p>
+<noscript><p class="frame">启用 JavaScript 后即可查看 3D 模型或下载 3MF。</p></noscript>
+<script type="module" src="./assets/viewer.js"></script>
+</body>
+</html>
