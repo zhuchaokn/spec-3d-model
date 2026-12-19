@@ -11,28 +11,28 @@ def run(ctx):
     half = p["width"]/2
     radius = p["left_radius"]
     flat_z = p["thick"]
-    grip_half = p["grip_length"]/2
     rise = p["grip_rise"]
-    slope = p["grip_width"]/4
+    slope = p["grip_bevel"]
     pitch = p["grip_pitch"]
-    # Each cross section outlines the plate. The top crosses the grip width
-    # with sloped sides and the bottom remains flat on the print bed.
-    positions = {xmin+radius*(1-sin(i*asin(1)/12)): 0 for i in range(13)}
-    positions[xmax] = 0
-    for i in range(int(p["grip_count"])):
-        middle = (i-(p["grip_count"]-1)/2)*pitch
-        edge = p["grip_width"]/2
-        positions.update({middle-edge:0, middle-edge+slope:rise,
-                          middle+edge-slope:rise, middle+edge:0})
+    count = int(p["grip_count"])
+    first = -(count-1)*pitch/2
+    rib_half = p["grip_width"]/2
+    # Each rib reaches both side edges. The bottom is flat for printing.
+    positions = {xmin+radius*(1-sin(i*asin(1)/12)) for i in range(13)}
+    positions.add(xmax)
+    for i in range(count):
+        middle = first+i*pitch
+        positions.update((middle-rib_half, middle-rib_half+slope,
+                          middle+rib_half-slope, middle+rib_half))
 
     vertices = []
-    for x, z in sorted(positions.items()):
+    for x in sorted(positions):
+        nearest = min(count-1,max(0,round((x-first)/pitch)))
+        offset = abs(x-(first+nearest*pitch))
+        z = rise*min(1,max(0,(rib_half-offset)/slope))
         end_delta = max(0, xmin+radius-x)
         edge = half-radius+sqrt(max(0, radius*radius-end_delta*end_delta))
-        section = [(-edge,0), (edge,0), (edge,flat_z),
-                   (grip_half,flat_z), (grip_half-slope,flat_z+z),
-                   (-grip_half+slope,flat_z+z), (-grip_half,flat_z),
-                   (-edge,flat_z)]
+        section = [(-edge,0), (edge,0), (edge,flat_z+z), (-edge,flat_z+z)]
         vertices.extend((x,y,height) for y,height in section)
     n = len(section)
     faces = ring_faces(n, len(positions))

@@ -5,8 +5,9 @@
     "RIBS": 54, "RIB_WIDTH": 0.9, "RIB_HEIGHT": 0.45, "RIB_DRIFT": 14,
     "RIB_START": 5, "RIB_END": "TOP-5", "RIB_TAPER": 0.8,
     "SLOT": 2, "SLOT_SPAN": 27, "ENTRY_BEVEL": 0.35, "STOP_WALL": 1,
-    "LID_L": "OUTER_W-STOP_WALL", "LID_W": 26.6, "LID_T": 1.5, "LID_R": 1.2,
-    "GRIP_COUNT": 12, "GRIP_PITCH": 3, "GRIP_L": 22, "GRIP_W": 0.9, "GRIP_H": 0.35,
+    "LID_L": "OUTER_W-STOP_WALL", "LID_W": 26.6, "LID_T": 1, "LID_R": 1.2,
+    "GRIP_W": 1, "GRIP_GAP": 0.6, "GRIP_PITCH": "GRIP_W+GRIP_GAP",
+    "GRIP_COUNT": "floor((LID_L+GRIP_GAP)/GRIP_PITCH)", "GRIP_H": 0.5, "GRIP_BEVEL": 0.075,
     "CLOSED_X": "-STOP_WALL/2", "LID_TRAVEL": "LID_L+2",
     "PREVIEW_SPACING": 65
   },
@@ -25,8 +26,8 @@
       "name": "Slide lid", "op": "ops/slide_lid.py",
       "params": {
         "length": "LID_L", "width": "LID_W", "thick": "LID_T", "left_radius": "LID_R",
-        "grip_count": "GRIP_COUNT", "grip_pitch": "GRIP_PITCH", "grip_length": "GRIP_L",
-        "grip_width": "GRIP_W", "grip_rise": "GRIP_H"
+        "grip_count": "GRIP_COUNT", "grip_pitch": "GRIP_PITCH",
+        "grip_width": "GRIP_W", "grip_rise": "GRIP_H", "grip_bevel": "GRIP_BEVEL"
       }
     },
     {
