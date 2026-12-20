@@ -42,7 +42,7 @@ svg { display: block; width: 340px; margin: 0 auto; }
 <main>
   <header>
     <h1>直抽滑盖小型收纳盒</h1>
-    <p>PLA 一体盒身和独立平盖 · 净腔 38 × 25 × 48 mm<br>比例 5 px/mm，导轨局部另标。</p>
+    <p>U 形导轨和防脱卡点 · 净腔 38 × 25 × 48 mm<br>比例 5 px/mm，导轨局部另标。</p>
   </header>
   <div class="grid">
     <figure>
@@ -51,21 +51,22 @@ svg { display: block; width: 340px; margin: 0 auto; }
         <svg viewBox="0 0 340 247" role="img" aria-label="盖板在右端止挡处闭合，左端与盒身外缘齐平，顶部有二十六道横纹">
           <rect class="body" x="65" y="59" width="210" height="145" rx="10"/>
           <defs>
-            <clipPath id="cover-shape"><path d="M71 65H270V198H71A6 6 0 0 1 65 192V71A6 6 0 0 1 71 65Z"/></clipPath>
-            <pattern id="cover-grip" x="65" width="8" height="133" patternUnits="userSpaceOnUse">
-              <rect width="5" height="133" fill="#788d73"/>
+            <clipPath id="cover-shape"><path d="M71 64.5H270V198.5H71A6 6 0 0 1 65 192.5V70.5A6 6 0 0 1 71 64.5Z"/></clipPath>
+            <pattern id="cover-grip" x="65" width="8" height="134" patternUnits="userSpaceOnUse">
+              <rect width="5" height="134" fill="#788d73"/>
             </pattern>
           </defs>
-          <path class="door" d="M71 65H270V198H71A6 6 0 0 1 65 192V71A6 6 0 0 1 71 65Z"/>
-          <rect x="65" y="65" width="205" height="133" fill="url(#cover-grip)" clip-path="url(#cover-shape)"/>
+          <path class="door" d="M71 64.5H270V198.5H71A6 6 0 0 1 65 192.5V70.5A6 6 0 0 1 71 64.5Z"/>
+          <rect x="65" y="64.5" width="205" height="134" fill="url(#cover-grip)" clip-path="url(#cover-shape)"/>
           <rect class="hidden" x="75" y="69" width="190" height="125"/>
-          <path class="top-track" d="M68 63H270V69H68ZM68 194H270V200H68Z"/>
+          <path class="top-track" d="M68 63H270V200H68V194H266V69H68Z"/>
+          <path class="grip" d="M86 64.5L89 63.5L92 64.5V66H86Z"/>
           <path class="guide" d="M59 133H15M21 127L15 133L21 139M270 131H314M270 199V221M65 201V221M65 219H270"/>
           <text class="label" x="291" y="149">止挡</text>
           <text class="mm" x="168" y="237">41 盖板</text>
         </svg>
       </div>
-      <p>合盖后左端与盒身齐平。拇指抵住顶部横向浅凸纹，向左推开。</p>
+      <p>合盖后左端齐平，卡头进入导轨上的浅卡口。向左推动盖面横纹即可越过卡点。</p>
     </figure>
     <figure>
       <figcaption>俯视 · 盖板抽出</figcaption>
@@ -73,7 +74,7 @@ svg { display: block; width: 340px; margin: 0 auto; }
         <svg viewBox="0 0 340 247" role="img" aria-label="移走盖板后盒口完全敞开，净口三十八乘二十五毫米">
           <rect class="body" x="65" y="59" width="210" height="145" rx="10"/>
           <rect class="empty" x="75" y="69" width="190" height="125"/>
-          <path class="top-track" d="M68 63H270V69H68ZM68 194H270V200H68Z"/>
+          <path class="top-track" d="M68 63H270V200H68V194H266V69H68Z"/>
           <path class="guide" d="M66 69H36M66 194H36M38 69V194M75 194V220M265 194V220M75 218H265M265 69H312M265 194H312M308 69V194M91 64L106 37H148M92 197L104 212"/>
           <text class="label" x="150" y="40">后侧直轨</text>
           <text class="label" x="111" y="184">前侧直轨</text>
@@ -82,13 +83,13 @@ svg { display: block; width: 340px; margin: 0 auto; }
           <text class="mm" x="170" y="235">38 净宽</text>
         </svg>
       </div>
-      <p>前、后两条直轨止于右侧，中央没有横梁。打开后可直接取放。</p>
+      <p>前后轨接到右端压边，俯视为 U 形。左端敞口，盖板可沿轨完全抽出。</p>
     </figure>
     <figure>
       <figcaption>正剖面 · 盖板全闭</figcaption>
       <div class="drawing">
         <svg viewBox="0 0 340 335" role="img" aria-label="前后导轨只在顶部，两侧为直实壁，底部到盖板下表面为四十八毫米">
-          <path class="body" d="M65 47H75V287H265V47H270V34H275V297H65Z"/>
+          <path class="body" d="M65 47H75V287H265V47H270V37H266V34H275V297H65Z"/>
           <defs><pattern id="cover-side-grip" x="65" width="8" height="2.5" patternUnits="userSpaceOnUse"><rect width="5" height="2.5" fill="#788d73"/></pattern></defs>
           <rect class="door" x="65" y="42" width="205" height="5"/>
           <rect x="65" y="39.5" width="205" height="2.5" fill="url(#cover-side-grip)"/>
@@ -97,23 +98,38 @@ svg { display: block; width: 340px; margin: 0 auto; }
           <text class="mm" x="170" y="332">42 主体外宽</text>
         </svg>
       </div>
-      <p>底板厚 1.0 mm，纹顶总厚 1.5 mm。横条宽 1.0 mm，间隔 0.6 mm。盖板下表面至内底 48 mm。</p>
+      <p>盖板进入右端压边下方，压边不进入盒口。盖板下表面至内底 48 mm。</p>
     </figure>
     <figure>
       <figcaption>左视剖面 · 直轨局部放大</figcaption>
       <div class="drawing">
         <svg viewBox="0 0 340 195" role="img" aria-label="横切左侧入口，盖板由前后 C 形槽托住，轨道中间上方开放">
           <path class="body" d="M25 48H45V54H35V74H45V105H25ZM315 48H295V54H305V74H295V105H315Z"/>
-          <rect class="door" x="37" y="64" width="266" height="10"/>
-          <rect x="37" y="59" width="266" height="5" fill="#788d73"/>
+          <path class="door" d="M36 56H45V64H295V56H304V74H36Z"/>
+          <rect x="45" y="59" width="250" height="5" fill="#788d73"/>
           <path class="guide" d="M35 55L63 30H107M305 70L270 97H233M45 100V132M295 100V132M45 130H295"/>
           <text class="label" x="110" y="34">槽高 2.0</text>
-          <text class="label" x="189" y="111">纹顶厚 1.5</text>
+          <text class="label" x="178" y="111">导轨边厚 1.8</text>
           <text class="mm" x="170" y="149">25 净口</text>
           <text class="label" x="214" y="175">放大 10 px/mm</text>
         </svg>
       </div>
-      <p>两边各嵌入 0.8 mm，各留 0.2 mm 横向间隙。轨道入口倒小角，便于把平盖送进去。</p>
+      <p>盖宽 26.8 mm，槽背净距 27.0 mm，每侧余量 0.10 mm。高度总余量 0.20 mm。</p>
+    </figure>
+    <figure>
+      <figcaption>俯剖面 · 防脱卡点</figcaption>
+      <div class="drawing">
+        <svg viewBox="0 0 340 170" role="img" aria-label="盖板边缘的弹片卡头进入导轨槽背的浅卡口">
+          <path class="top-track" d="M36 28H303V54H113V50H89V54H36Z"/>
+          <path class="door" d="M47 72H79V56H89L97 51H105L113 56H237V106H47Z"/>
+          <path class="empty" d="M77 69H191Q198 69 198 75T191 81H77Z"/>
+          <path class="guide" d="M101 49V26M96 121H195M96 116V126M195 116V126M155 79L156 94H223"/>
+          <text class="label" x="112" y="22">浅卡口</text>
+          <text class="label" x="201" y="112">0.6 让位缝</text>
+          <text class="mm" x="145" y="143">弹片示意</text>
+        </svg>
+      </div>
+      <p>关到底时卡头弹进浅卡口。正式尺寸以试打后的开合力度为准。</p>
     </figure>
   </div>
 </main>

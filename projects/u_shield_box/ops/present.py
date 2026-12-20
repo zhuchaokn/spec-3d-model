@@ -34,10 +34,28 @@ def inspect(obj):
         raise ValueError(f"Invalid solid: {obj.name}")
 
 
-def surface(obj, offset=(0, 0, 0)):
+def surface(obj, offset=(0, 0, 0), vertices=None):
     shift = Vector(offset)
-    return BVHTree.FromPolygons([v.co/MM + shift for v in obj.data.vertices],
+    if vertices is None:
+        vertices = [v.co/MM for v in obj.data.vertices]
+    return BVHTree.FromPolygons([v + shift for v in vertices],
                                 [tuple(p.vertices) for p in obj.data.polygons])
+
+
+def relaxed_clearance_vertices(obj, p):
+    """Approximate spring deflection for clearance checking, not a force simulation."""
+    free_end = p["spring_left"]+p["spring_gap"]
+    root = p["spring_left"]+p["spring_length"]-p["spring_gap"]/2
+    inner = p["lid_width"]/2-p["spring_width"]
+    span = root-p["catch_x"]
+    vertices = []
+    for vertex in obj.data.vertices:
+        v = vertex.co/MM
+        if free_end-.001 <= v.x < root and v.y >= inner-.001:
+            weight = min(1.35, (root-v.x)/span)
+            v.y -= p["catch_flex"]*weight**2
+        vertices.append(v)
+    return vertices
 
 
 def export_mm(obj, path):
@@ -77,12 +95,14 @@ def run(ctx):
     fixed = surface(body)
     # Sample just clear of the intentionally touching bearing surface and stop.
     steps = ceil(p["travel"]/.5)
+    flexed = relaxed_clearance_vertices(flat, p)
     for i in range(steps+1):
         offset = p["travel"]*i/steps
-        moving = surface(flat, (p["closed_x"]-.04-offset, 0, p["lid_z"]+.04))
+        moving = surface(flat, (p["closed_x"]-.04-offset, 0, p["lid_z"]+.04),
+                         flexed if i else None)
         if fixed.overlap(moving):
             raise ValueError(f"Lid intersects body at {offset:.2f} mm from closed")
-    print(f"FIT {steps+1} poses from closed to fully removed")
+    print(f"FIT closed latch and {steps} poses with the detent deflected")
 
     folder = Path(ctx.proj_dir, p["out_dir"])
     folder.mkdir(exist_ok=True)

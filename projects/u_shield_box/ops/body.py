@@ -68,9 +68,8 @@ def run(ctx):
     lower = prism("Sliding clearance", rectangle(beyond,stop,-half_span,half_span),
                   slot_lower, slot_upper)
     boolean(body, lower, "DIFFERENCE")
-    # Only narrow lips remain on the front and rear. An open top at the short
-    # ends keeps the entry and stop clear without a transverse bridge.
-    top = prism("Open rail center", rectangle(beyond,stop,-d,d),
+    # A short return over the solid stop connects the two top retaining lips.
+    top = prism("Open rail center", rectangle(beyond,stop-p["return_lip"],-d,d),
                 slot_upper-.1, p["height"]+1)
     boolean(body, top, "DIFFERENCE")
 
@@ -80,4 +79,10 @@ def run(ctx):
              (entry_x,half_span), (left,half_span+bevel), (beyond,half_span+bevel)]
     opening = prism("Flared rail entrance", entry, slot_lower, slot_upper)
     boolean(body, opening, "DIFFERENCE")
+
+    cx, half = p["catch_x"], p["pocket_half_l"]
+    pocket = prism("Detent pocket", rectangle(cx-half,cx+half,half_span-.15,
+                                                half_span+p["pocket_depth"]),
+                   slot_lower, slot_upper)
+    boolean(body, pocket, "DIFFERENCE")
     to_scene_units(body, ctx.center)

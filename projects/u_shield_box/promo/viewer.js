@@ -133,6 +133,21 @@ async function main() {
   scene.add(body);
   const lid=new THREE.Mesh(lidGeometry,lensMaterial);
   scene.add(lid);
+  const lidPositions=lidGeometry.getAttribute('position');
+  const springRoot=params.SPRING_LEFT+params.SPRING_L-params.SPRING_GAP/2;
+  const springStart=params.SPRING_LEFT+params.SPRING_GAP;
+  const springInner=params.LID_W/2-params.SPRING_W;
+  const catchLocal=params.CATCH_X-params.CLOSED_X;
+  const elasticVertices=[];
+  for(let i=0;i<lidPositions.count;i++){
+    const x=lidPositions.getX(i), y=lidPositions.getY(i);
+    if(x>=springStart-.002 && x<springRoot && y>=springInner-.002){
+      const weight=Math.min(1.35,(springRoot-x)/(springRoot-catchLocal))**2;
+      elasticVertices.push([i,y,weight]);
+    }
+  }
+  const springDeflection=params.LID_W/2+params.CATCH_RISE-params.SLOT_SPAN/2+.04;
+  const trackExit=params.CATCH_X+params.OUTER_W/2;
   renderer.domElement.setAttribute('aria-label','收纳盒 3D 模型，拖动可旋转');
   stage.append(renderer.domElement);
   Object.values(ui).forEach(element=>{ if ('disabled' in element) element.disabled=false; });
@@ -170,9 +185,15 @@ async function main() {
   function draw(){
     if(previous!==progress){
       previous=progress;
-      body.position.x=parts?-27:params.LID_TRAVEL*progress/2;
-      lid.position.set(parts?28:body.position.x+params.CLOSED_X-params.LID_TRAVEL*progress,
+      const slide=params.LID_TRAVEL*progress;
+      body.position.x=parts?-27:slide/2;
+      lid.position.set(parts?28:body.position.x+params.CLOSED_X-slide,
                        0,parts?0:params.TOP);
+      const deflection=parts?0:springDeflection*
+        THREE.MathUtils.smoothstep(slide,params.POCKET_HALF_L-params.CATCH_HALF_L,params.POCKET_HALF_L)*
+        (1-THREE.MathUtils.smoothstep(slide,trackExit-params.CATCH_HALF_L,trackExit+params.CATCH_HALF_L));
+      for(const [i,y,weight] of elasticVertices) lidPositions.setY(i,y-deflection*weight);
+      lidPositions.needsUpdate=true;
       shadow.position.x=body.position.x;
       frameProduct();
       paintControls();

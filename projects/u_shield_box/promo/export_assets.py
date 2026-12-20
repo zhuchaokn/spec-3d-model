@@ -46,7 +46,9 @@ def write_mesh(name, mesh):
 
 registry = json.loads((PROJECT / "model.json").read_text())
 params = engine.resolve_constants(registry["constants"])
-keys = ("TOP", "CLOSED_X", "LID_TRAVEL")
+keys = ("TOP", "CLOSED_X", "LID_TRAVEL", "OUTER_W", "LID_W", "CATCH_X",
+        "CATCH_HALF_L", "CATCH_RISE", "POCKET_HALF_L", "SLOT_SPAN",
+        "SPRING_LEFT", "SPRING_L", "SPRING_GAP", "SPRING_W")
 (ASSETS / "motion.json").write_text(json.dumps({k: params[k] for k in keys}))
 
 body = bpy.data.objects["Box body"]
