@@ -1,11 +1,11 @@
 {
   "constants": {
     "NET_W": 38, "NET_D": 25, "NET_H": 48, "FLOOR": 2, "WALL": 2,
-    "OUTER_W": "NET_W+2*WALL", "OUTER_D": "NET_D+2*WALL",
-    "CORNER_RADIUS": 2, "TOP": "FLOOR+NET_H", "RIM": "TOP+2.6",
+    "GUIDE_WALL": "WALL+1", "OUTER_W": "NET_W+2*WALL", "OUTER_D": "NET_D+2*GUIDE_WALL",
+    "CORNER_RADIUS": 2, "TOP": "FLOOR+NET_H", "RAIL_ROOF": 1.5, "RIM": "TOP+SLOT+RAIL_ROOF",
     "RIBS": 54, "RIB_WIDTH": 0.9, "RIB_HEIGHT": 0.45, "RIB_DRIFT": 14,
     "RIB_START": 5, "RIB_END": "TOP-5", "RIB_TAPER": 0.8,
-    "SLOT": 2, "SLOT_SPAN": 27, "ENTRY_BEVEL": 0.35, "STOP_WALL": 1,
+    "SLOT": 2, "SLOT_SPAN": 27, "ENTRY_BEVEL": 0.35, "ENTRY_BRIDGE": 2, "STOP_WALL": 1,
     "RETURN_LIP": 0.8, "LID_L": "OUTER_W-STOP_WALL", "LID_W": 26.8, "LID_T": 1, "LID_R": 1.2,
     "LID_EDGE_T": 1.8, "LID_EDGE_INNER": 12,
     "CATCH_X": -16, "CATCH_HALF_L": 0.55, "CATCH_RISE": 0.25, "POCKET_DEPTH": 0.22, "POCKET_HALF_L": 0.72,
@@ -23,7 +23,8 @@
         "net_w": "NET_W", "net_d": "NET_D", "net_top": "TOP",
         "ribs": "RIBS", "rib_width": "RIB_WIDTH", "rise": "RIB_HEIGHT", "drift": "RIB_DRIFT",
         "rib_start": "RIB_START", "rib_end": "RIB_END", "taper": "RIB_TAPER",
-        "slot": "SLOT", "span": "SLOT_SPAN", "entry_bevel": "ENTRY_BEVEL", "stop_wall": "STOP_WALL",
+        "slot": "SLOT", "span": "SLOT_SPAN", "entry_bevel": "ENTRY_BEVEL",
+        "entry_bridge": "ENTRY_BRIDGE", "stop_wall": "STOP_WALL",
         "return_lip": "RETURN_LIP", "catch_x": "CATCH_X",
         "pocket_depth": "POCKET_DEPTH", "pocket_half_l": "POCKET_HALF_L"
       }

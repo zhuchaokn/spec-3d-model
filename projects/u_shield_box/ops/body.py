@@ -68,9 +68,10 @@ def run(ctx):
     lower = prism("Sliding clearance", rectangle(beyond,stop,-half_span,half_span),
                   slot_lower, slot_upper)
     boolean(body, lower, "DIFFERENCE")
-    # A short return over the solid stop connects the two top retaining lips.
-    top = prism("Open rail center", rectangle(beyond,stop-p["return_lip"],-d,d),
-                slot_upper-.1, p["height"]+1)
+    # Connect the retaining rails with a roof across the entrance and stop.
+    top = prism("Open rail center",
+                rectangle(left+p["entry_bridge"],stop-p["return_lip"],-d,d),
+                slot_upper-.1,p["height"]+1)
     boolean(body, top, "DIFFERENCE")
 
     bevel = p["entry_bevel"]
