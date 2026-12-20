@@ -42,8 +42,8 @@ def surface(obj, offset=(0, 0, 0), vertices=None):
                                 [tuple(p.vertices) for p in obj.data.polygons])
 
 
-def relaxed_clearance_vertices(obj, p):
-    """Approximate spring deflection for clearance checking, not a force simulation."""
+def deflected_vertices(obj, p, deflection):
+    """Use a tapered displacement along the arm for the clearance envelope."""
     free_end = p["spring_left"]+p["spring_gap"]
     root = p["spring_left"]+p["spring_length"]-p["spring_gap"]/2
     inner = p["lid_width"]/2-p["spring_width"]
@@ -51,9 +51,11 @@ def relaxed_clearance_vertices(obj, p):
     vertices = []
     for vertex in obj.data.vertices:
         v = vertex.co/MM
-        if free_end-.001 <= v.x < root and v.y >= inner-.001:
-            weight = min(1.35, (root-v.x)/span)
-            v.y -= p["catch_flex"]*weight**2
+        if free_end-.001 <= v.x < root:
+            ratio = (root-v.x)/span
+            if v.y >= inner+p["spring_out_at_head"]*ratio-.001:
+                weight = ratio**2*(3-ratio)/2 if ratio <= 1 else 1+1.5*(ratio-1)
+                v.y -= deflection*weight
         vertices.append(v)
     return vertices
 
@@ -93,16 +95,39 @@ def run(ctx):
     body = objs[p["body"]]
     flat = objs[p["flat"]]
     fixed = surface(body)
-    # Sample just clear of the intentionally touching bearing surface and stop.
+    # Probe the guide where the previous design had a recess.
+    catch_world = p["catch_x"]+p["closed_x"]
+    half_span = p["span"]/2
+    for delta in (-1.5, -.75, 0, .75, 1.5):
+        point, _, _, _ = fixed.ray_cast((catch_world+delta, half_span-.5, p["lid_z"]+1),
+                                        (0, 1, 0), 1)
+        if point is None or abs(point.y-half_span) > .002:
+            raise ValueError("Guide wall has a recess or inconsistent width")
+
+    # Test centered and near each end of the lateral play, with a small
+    # numerical clearance at the nominal bearing surfaces.
+    play = (p["span"]-p["lid_width"])/2
+    side = play-.01
     steps = ceil(p["travel"]/.5)
-    flexed = relaxed_clearance_vertices(flat, p)
-    for i in range(steps+1):
-        offset = p["travel"]*i/steps
-        moving = surface(flat, (p["closed_x"]-.04-offset, 0, p["lid_z"]+.04),
-                         flexed if i else None)
-        if fixed.overlap(moving):
-            raise ValueError(f"Lid intersects body at {offset:.2f} mm from closed")
-    print(f"FIT closed latch and {steps} poses with the detent deflected")
+    for y in (-side, 0, side):
+        flexed = deflected_vertices(flat, p, p["catch_flex"]+y+.02)
+        spring_fixed = surface(flat, vertices=flexed)
+        free_end = p["spring_left"]+p["spring_gap"]
+        root = p["spring_left"]+p["spring_length"]-p["spring_gap"]/2
+        # The lowered edge of the relief is continuous over the working arm.
+        for x in (free_end+.02, p["catch_x"], (p["catch_x"]+root)/2):
+            point, _, _, _ = spring_fixed.ray_cast((x, 0, .5), (0, 1, 0))
+            if point is None:
+                raise ValueError("Missing lid at spring relief")
+            _, _, _, gap = spring_fixed.ray_cast(point+Vector((0,.002,0)), (0, 1, 0))
+            if gap is None or gap < .05:
+                raise ValueError(f"Spring pinches the relief at x={x:.2f} mm, gap={gap}")
+        for i in range(steps+1):
+            offset = p["travel"]*i/steps
+            moving = surface(flat, (p["closed_x"]-.02-offset, y, p["lid_z"]+.04), flexed)
+            if fixed.overlap(moving):
+                raise ValueError(f"Lid intersects at {offset:.2f} mm from closed, y={y:.2f}")
+    print(f"FIT smooth guide and {3*(steps+1)} poses with the spring compressed")
 
     folder = Path(ctx.proj_dir, p["out_dir"])
     folder.mkdir(exist_ok=True)

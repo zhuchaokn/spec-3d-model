@@ -81,9 +81,4 @@ def run(ctx):
     opening = prism("Flared rail entrance", entry, slot_lower, slot_upper)
     boolean(body, opening, "DIFFERENCE")
 
-    cx, half = p["catch_x"], p["pocket_half_l"]
-    pocket = prism("Detent pocket", rectangle(cx-half,cx+half,half_span-.15,
-                                                half_span+p["pocket_depth"]),
-                   slot_lower, slot_upper)
-    boolean(body, pocket, "DIFFERENCE")
     to_scene_units(body, ctx.center)

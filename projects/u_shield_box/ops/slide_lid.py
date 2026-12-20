@@ -4,19 +4,21 @@ from math import asin, cos, pi, sin, sqrt
 from u_shield_geometry import boolean, mesh_object, prism, ring_faces, to_scene_units
 
 
-def spring_relief(p, half):
-    """An open L-shaped cut leaves the outer strip attached at its round root."""
+def spring_relief(p, half, root, taper):
+    """Cut the tilted arm free while leaving its rounded attachment intact."""
     start = p["spring_left"]
     slit = p["spring_gap"]
-    root = start+p["spring_length"]-slit/2
-    upper = half-p["spring_width"]
-    center = upper-slit/2
-    outside = half+p["catch_rise"]+.4
+    edge = half-p["spring_width"]
+    lower_taper = p["spring_gap_at_head"]-slit-p["spring_out_at_head"]
+    span = root-p["catch_x"]
+    center = edge-slit/2
+    outside = half+p["catch_rise"]+taper(start)+.4
     return (
-        [(start,center-slit/2)] +
+        [(start,edge-slit-lower_taper*(root-start)/span-p["spring_tip_relief"]),
+         (p["catch_x"],edge-slit-lower_taper)] +
         [(root+slit/2*cos(i*pi/12-pi/2),center+slit/2*sin(i*pi/12-pi/2))
          for i in range(13)] +
-        [(start+slit,upper),(start+slit,outside),(start,outside)]
+        [(start+slit,edge+taper(start+slit)),(start+slit,outside),(start,outside)]
     )
 
 
@@ -38,7 +40,15 @@ def run(ctx):
     positions = {xmin+radius*(1-sin(i*asin(1)/12)) for i in range(13)}
     positions.add(xmax)
     catch, catch_half = p["catch_x"], p["catch_half"]
-    positions.update((catch-catch_half, catch, catch+catch_half))
+    spring_start = p["spring_left"]+p["spring_gap"]
+    root = p["spring_left"]+p["spring_length"]-p["spring_gap"]/2
+
+    def taper(x):
+        return p["spring_out_at_head"]*max(0,root-x)/(root-catch)
+
+    # The free end sits outside the original edge. The cut removes the jump there.
+    positions.update((p["spring_left"], spring_start, root))
+    positions.update(catch+catch_half*i/8 for i in range(-8,9))
     for i in range(count):
         middle = first+i*pitch
         positions.update((middle-rib_half, middle-rib_half+slope,
@@ -51,8 +61,12 @@ def run(ctx):
         z = rise*min(1,max(0,(rib_half-offset)/slope))
         end_delta = max(0, xmin+radius-x)
         edge = half-radius+sqrt(max(0, radius*radius-end_delta*end_delta))
-        head = p["catch_rise"]*max(0,1-abs(x-catch)/catch_half)
-        section = [(-edge,0), (edge+head,0), (edge+head,edge_z),
+        head_position = abs(x-catch)/catch_half
+        head = p["catch_rise"]*(1+cos(pi*min(1,head_position)))/2
+        outer = edge+head
+        if x >= spring_start:
+            outer += taper(x)
+        section = [(-edge,0), (outer,0), (outer,edge_z),
                    (ridge_inner,edge_z),(ridge_inner,flat_z+z),
                    (-ridge_inner,flat_z+z),(-ridge_inner,edge_z),(-edge,edge_z)]
         vertices.extend((x,y,height) for y,height in section)
@@ -60,6 +74,6 @@ def run(ctx):
     faces = ring_faces(n, len(positions))
     faces.extend([tuple(reversed(range(n))), tuple(range(len(vertices)-n,len(vertices)))])
     obj = mesh_object(ctx.name, vertices, faces)
-    relief = prism("Spring release", spring_relief(p, half), -.1, edge_z+.1)
+    relief = prism("Spring release", spring_relief(p, half, root, taper), -.1, edge_z+.1)
     boolean(obj, relief, "DIFFERENCE")
     to_scene_units(obj, ctx.center)

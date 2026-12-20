@@ -8,8 +8,9 @@
     "SLOT": 2, "SLOT_SPAN": 27, "ENTRY_BEVEL": 0.35, "ENTRY_BRIDGE": 2, "STOP_WALL": 1,
     "RETURN_LIP": 0.8, "LID_L": "OUTER_W-STOP_WALL", "LID_W": 26.8, "LID_T": 1, "LID_R": 1.2,
     "LID_EDGE_T": 1.8, "LID_EDGE_INNER": 12,
-    "CATCH_X": -16, "CATCH_HALF_L": 0.55, "CATCH_RISE": 0.25, "POCKET_DEPTH": 0.22, "POCKET_HALF_L": 0.72,
-    "SPRING_L": 10, "SPRING_W": 1, "SPRING_GAP": 0.6, "SPRING_LEFT": "CATCH_X-CLOSED_X-1.5",
+    "CATCH_X": -16, "CATCH_HALF_L": 1.4, "CATCH_RISE": 0.6,
+    "SPRING_L": 13, "SPRING_W": 1, "SPRING_GAP": 0.6, "SPRING_GAP_AT_HEAD": 0.85, "SPRING_TIP_RELIEF": 0.14,
+    "SPRING_OUT_AT_HEAD": 0.15, "SPRING_LEFT": "CATCH_X-CLOSED_X-2.1",
     "GRIP_W": 1, "GRIP_GAP": 0.6, "GRIP_PITCH": "GRIP_W+GRIP_GAP",
     "GRIP_COUNT": "floor((LID_L+GRIP_GAP)/GRIP_PITCH)", "GRIP_H": 0.5, "GRIP_BEVEL": 0.075,
     "CLOSED_X": "-STOP_WALL/2", "LID_TRAVEL": "LID_L+2",
@@ -25,8 +26,7 @@
         "rib_start": "RIB_START", "rib_end": "RIB_END", "taper": "RIB_TAPER",
         "slot": "SLOT", "span": "SLOT_SPAN", "entry_bevel": "ENTRY_BEVEL",
         "entry_bridge": "ENTRY_BRIDGE", "stop_wall": "STOP_WALL",
-        "return_lip": "RETURN_LIP", "catch_x": "CATCH_X",
-        "pocket_depth": "POCKET_DEPTH", "pocket_half_l": "POCKET_HALF_L"
+        "return_lip": "RETURN_LIP"
       }
     },
     {
@@ -38,7 +38,8 @@
         "edge_thick": "LID_EDGE_T", "edge_inner": "LID_EDGE_INNER",
         "catch_x": "CATCH_X-CLOSED_X", "catch_half": "CATCH_HALF_L", "catch_rise": "CATCH_RISE",
         "spring_left": "SPRING_LEFT", "spring_length": "SPRING_L", "spring_width": "SPRING_W",
-        "spring_gap": "SPRING_GAP"
+        "spring_gap": "SPRING_GAP", "spring_gap_at_head": "SPRING_GAP_AT_HEAD",
+        "spring_out_at_head": "SPRING_OUT_AT_HEAD", "spring_tip_relief": "SPRING_TIP_RELIEF"
       }
     },
     {
@@ -49,7 +50,8 @@
         "lid_z": "TOP", "travel": "LID_TRAVEL", "spacing": "PREVIEW_SPACING", "out_dir": "output",
         "spring_left": "SPRING_LEFT", "spring_length": "SPRING_L", "spring_width": "SPRING_W",
         "spring_gap": "SPRING_GAP", "lid_width": "LID_W", "catch_x": "CATCH_X-CLOSED_X",
-        "catch_flex": "LID_W/2+CATCH_RISE-SLOT_SPAN/2+0.04"
+        "span": "SLOT_SPAN", "spring_out_at_head": "SPRING_OUT_AT_HEAD",
+        "catch_flex": "LID_W/2+CATCH_RISE+SPRING_OUT_AT_HEAD-SLOT_SPAN/2"
       }
     }
   ]

@@ -42,7 +42,7 @@ svg { display: block; width: 340px; margin: 0 auto; }
 <main>
   <header>
     <h1>直抽滑盖小型收纳盒</h1>
-    <p>入口加固横梁和防脱卡点 · 净腔 38 × 25 × 48 mm<br>比例 5 px/mm，导轨局部另标。</p>
+    <p>入口加固横梁和摩擦防脱弹臂 · 净腔 38 × 25 × 48 mm<br>比例 5 px/mm，导轨局部另标。</p>
   </header>
   <div class="grid">
     <figure>
@@ -61,13 +61,13 @@ svg { display: block; width: 340px; margin: 0 auto; }
           <rect x="65" y="64.5" width="205" height="134" fill="url(#cover-grip)" clip-path="url(#cover-shape)"/>
           <rect class="hidden" x="75" y="69" width="190" height="125"/>
           <path class="top-track" fill-rule="evenodd" clip-path="url(#closed-body-outline)" d="M65 54H270V209H65Z M75 69H266V194H75Z"/>
-          <path class="grip" d="M86 64.5L89 63.5L92 64.5V66H86Z"/>
+          <path class="hidden" d="M83 66Q90 61.8 97 66" aria-label="压边下方受压的卡头"/>
           <path class="guide" d="M59 133H15M21 127L15 133L21 139M270 131H314M270 199V221M65 201V221M65 219H270"/>
           <text class="label" x="291" y="149">止挡</text>
           <text class="mm" x="168" y="237">41 盖板</text>
         </svg>
       </div>
-      <p>合盖后左端齐平，卡头进入导轨上的浅卡口。向左推动盖面横纹即可越过卡点。</p>
+      <p>合盖后左端齐平。弹臂受压贴住平滑导轨，拇指推动盖面横纹克服摩擦即可抽拉。</p>
     </figure>
     <figure>
       <figcaption>俯视 · 盖板抽出</figcaption>
@@ -119,19 +119,35 @@ svg { display: block; width: 340px; margin: 0 auto; }
       <p>盖宽 26.8 mm，槽背净距 27.0 mm，每侧余量 0.10 mm。高度总余量 0.20 mm。前后壁厚 3 mm，上方压边厚 1.5 mm。</p>
     </figure>
     <figure>
-      <figcaption>俯剖面 · 防脱卡点</figcaption>
+      <figcaption>俯剖面 · 导轨内受压</figcaption>
       <div class="drawing">
-        <svg viewBox="0 0 340 170" role="img" aria-label="盖板边缘的弹片卡头进入导轨槽背的浅卡口">
-          <path class="top-track" d="M36 28H303V54H113V50H89V54H36Z"/>
-          <path class="door" d="M47 72H79V56H89L97 51H105L113 56H237V106H47Z"/>
-          <path class="empty" d="M77 69H191Q198 69 198 75T191 81H77Z"/>
-          <path class="guide" d="M101 49V26M96 121H195M96 116V126M195 116V126M155 79L156 94H223"/>
-          <text class="label" x="112" y="22">浅卡口</text>
-          <text class="label" x="201" y="112">0.6 让位缝</text>
-          <text class="mm" x="145" y="143">弹片示意</text>
+        <svg viewBox="0 0 340 182" role="img" aria-label="弹臂卡头贴住平滑槽背并持续受压">
+          <path class="top-track" d="M20 31H319V71H20Z"/>
+          <path class="door" d="M20 73H35V111L77 107H289Q295 107 295 101T289 95
+            Q175 96 77 103L47 105V85L49 85Q60 85 64 78T77 71Q84 71 91 77T105 81Q175 76 295 73H319V131H20Z"/>
+          <path class="hidden" d="M35 73H295M49 69.6Q60 70 64 64T77 58Q84 58 91 64T105 70.4"/>
+          <path class="guide" d="M77 59V69M74 66L77 69L80 66M86 102L127 115H155"/>
+          <text class="label" x="161" y="61">平滑槽背</text>
+          <text class="label" x="160" y="119">卡头处压入 0.65</text>
+          <text class="mm" x="170" y="166">盖板居中 · 放大 20 px/mm</text>
         </svg>
       </div>
-      <p>关到底时卡头弹进浅卡口。正式尺寸以试打后的开合力度为准。</p>
+      <p>卡头持续压住槽背。横向游隙两端，压入量约为 0.55 mm 和 0.75 mm。</p>
+    </figure>
+    <figure>
+      <figcaption>俯剖面 · 抽出后弹臂外斜</figcaption>
+      <div class="drawing">
+        <svg viewBox="0 0 340 182" role="img" aria-label="自由状态的弹臂向外倾斜，圆滑卡头可向让位缝内变形">
+          <path class="door" d="M20 73H35V111L77 107H289Q295 107 295 101T289 95
+            L47 89.5V69.5L49 69.6Q60 70 64 64T77 58Q84 58 91 64T105 70.4L295 73H319V131H20Z"/>
+          <path class="hidden" d="M35 73H295"/>
+          <path class="guide" d="M77 58L125 43H160M77 90V107M77 99L126 116H160M35 133V152M295 133V152M35 150H295"/>
+          <text class="label" x="164" y="47">凸出主体边线 0.75</text>
+          <text class="label" x="164" y="120">让位缝 0.85</text>
+          <text class="mm" x="165" y="166">13.0 弹臂 · 放大 20 px/mm</text>
+        </svg>
+      </div>
+      <p>弹臂外斜 0.15 mm，卡头再凸出 0.60 mm，两侧为圆滑导坡。自由端内侧局部加宽，让臂尖有挠曲空间。</p>
     </figure>
   </div>
 </main>
