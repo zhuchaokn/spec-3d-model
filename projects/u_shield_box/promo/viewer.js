@@ -1,0 +1,281 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { gunzipSync } from 'fflate';
+
+const byId = id => document.getElementById(id);
+const stage = byId('stage');
+const loading = byId('loading');
+const viewer = byId('viewer');
+const ui = Object.fromEntries(['demo', 'assembled', 'parts', 'reset', 'play', 'slide', 'state'].map(id => [id, byId(id)]));
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const asset = name => new URL('./'+name,import.meta.url).href;
+
+async function bytes(name) {
+  const response=await fetch(asset(name),{signal:AbortSignal.timeout(30000)});
+  if (!response.ok) throw Error('asset unavailable');
+  return Uint8Array.from(atob(await response.text()),letter=>letter.charCodeAt(0));
+}
+
+function readMesh(packed) {
+  const data=gunzipSync(packed);
+  const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+  const vertexCount=view.getUint32(0,true);
+  const indexCount=view.getUint32(4,true);
+  const indexSize=vertexCount<=65536?2:4;
+  if (!vertexCount || indexCount%3 || 8+vertexCount*9+indexCount*indexSize!==data.byteLength) {
+    throw Error('invalid display mesh');
+  }
+  const positions=new Float32Array(vertexCount*3);
+  const normals=new Float32Array(vertexCount*3);
+  let offset=8;
+  for(let vertex=0;vertex<vertexCount;vertex++,offset+=9){
+    for(let axis=0;axis<3;axis++){
+      positions[vertex*3+axis]=view.getInt16(offset+axis*2,true)*.002;
+      normals[vertex*3+axis]=view.getInt8(offset+6+axis)/127;
+    }
+  }
+  const indices=indexSize===2?new Uint16Array(indexCount):new Uint32Array(indexCount);
+  for(let i=0;i<indexCount;i++,offset+=indexSize){
+    indices[i]=indexSize===2?view.getUint16(offset,true):view.getUint32(offset,true);
+  }
+  const mesh=new THREE.BufferGeometry();
+  mesh.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  mesh.setAttribute('normal',new THREE.BufferAttribute(normals,3));
+  mesh.setIndex(new THREE.BufferAttribute(indices,1));
+  return mesh;
+}
+
+const downloadButtons=[...document.querySelectorAll('[data-print]')];
+const downloadStatus=byId('download-status');
+let hideStatus;
+function downloadMessage(message){
+  clearTimeout(hideStatus);
+  downloadStatus.hidden=false;
+  downloadStatus.textContent=message;
+}
+for(const button of downloadButtons){
+  button.addEventListener('click',async()=>{
+    downloadButtons.forEach(el=>{ el.disabled=true; });
+    downloadMessage('正在准备 3MF 下载…');
+    try {
+      const file=await bytes('print-project.txt');
+      const url=URL.createObjectURL(new Blob([file],{type:'application/vnd.ms-package.3dmanufacturing-3dmodel+xml'}));
+      const link=document.createElement('a');
+      link.href=url;
+      link.download='slide-lid-box-p2s.3mf';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),45000);
+      downloadMessage('已启动 3MF 下载。');
+    } catch {
+      downloadMessage('3MF 下载失败，请检查网络后重试。');
+    } finally {
+      downloadButtons.forEach(el=>{ el.disabled=false; });
+      hideStatus=setTimeout(()=>{ downloadStatus.hidden=true; },5000);
+    }
+  });
+}
+
+function makeShadow() {
+  const image=document.createElement('canvas');
+  image.width=image.height=96;
+  const ctx=image.getContext('2d');
+  const grad=ctx.createRadialGradient(48,48,1,48,48,47);
+  grad.addColorStop(0,'rgba(4,12,10,.53)');
+  grad.addColorStop(.45,'rgba(4,12,10,.30)');
+  grad.addColorStop(1,'rgba(4,12,10,0)');
+  ctx.fillStyle=grad;
+  ctx.fillRect(0,0,96,96);
+  const texture=new THREE.CanvasTexture(image);
+  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(77,51),
+    new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}));
+  shadow.position.z=-.4;
+  return shadow;
+}
+
+async function main() {
+  const config = fetch(asset('motion.json'),{signal:AbortSignal.timeout(15000)})
+    .then(response=>{ if(!response.ok) throw Error('motion data unavailable'); return response.json(); });
+  const model = bytes('model.txt').then(readMesh);
+  const [params,geometry,lidGeometry]=await Promise.all([config,model,bytes('lid.txt').then(readMesh)]);
+  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.15;
+  const camera=new THREE.OrthographicCamera(-60,60,50,-50,1,450);
+  camera.up.set(0,0,1);
+  const initial=new THREE.Vector3(76,-123,102);
+  camera.position.copy(initial);
+  const controls=new OrbitControls(camera,renderer.domElement);
+  controls.target.set(0,0,25);
+  controls.enableDamping=true;
+  controls.enablePan=false;
+  controls.minZoom=.75;
+  controls.maxZoom=2;
+  controls.maxPolarAngle=Math.PI*.73;
+  controls.update();
+
+  const scene=new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xe6f8e7,0x52635a,2.05));
+  const key=new THREE.DirectionalLight(0xfff3dc,3.0);
+  key.position.set(-95,-70,145);
+  scene.add(key);
+  const fill=new THREE.DirectionalLight(0xa8e6cf,1.6);
+  fill.position.set(75,55,90);
+  scene.add(fill);
+  const shadow=makeShadow();
+  scene.add(shadow);
+  const material=new THREE.MeshStandardMaterial({color:0x94ae98,roughness:.47,metalness:.09});
+  const lensMaterial=new THREE.MeshStandardMaterial({color:0xc5ab82,roughness:.62,side:THREE.DoubleSide});
+
+  const body=new THREE.Mesh(geometry,material);
+  scene.add(body);
+  const lid=new THREE.Mesh(lidGeometry,lensMaterial);
+  scene.add(lid);
+  const lidPositions=lidGeometry.getAttribute('position');
+  const springRoot=params.SPRING_LEFT+params.SPRING_L-params.SPRING_GAP/2;
+  const springStart=params.SPRING_LEFT+params.SPRING_GAP;
+  const springInner=params.LID_W/2-params.SPRING_W;
+  const catchLocal=params.CATCH_X-params.CLOSED_X;
+  const elasticVertices=[];
+  for(let i=0;i<lidPositions.count;i++){
+    const x=lidPositions.getX(i), y=lidPositions.getY(i);
+    if(x>=springStart-.002 && x<springRoot && y>=springInner-.002){
+      const weight=Math.min(1.35,(springRoot-x)/(springRoot-catchLocal))**2;
+      elasticVertices.push([i,y,weight]);
+    }
+  }
+  const springDeflection=params.LID_W/2+params.CATCH_RISE-params.SLOT_SPAN/2+.04;
+  const trackExit=params.CATCH_X+params.OUTER_W/2;
+  renderer.domElement.setAttribute('aria-label','收纳盒 3D 模型，拖动可旋转');
+  stage.append(renderer.domElement);
+  Object.values(ui).forEach(element=>{ if ('disabled' in element) element.disabled=false; });
+
+  let progress=0;
+  let previous=-1;
+  let parts=false;
+  let playing=!reducedMotion.matches;
+  let phase=0;
+  let lastTime=performance.now();
+  let visible=true;
+  let frame=0;
+
+  function frameProduct(){
+    const w=stage.clientWidth;
+    const h=stage.clientHeight;
+    const aspect=w/h;
+    const height=parts ? Math.max(97,119/aspect) : Math.max(98,(70+27*progress)/aspect);
+    camera.left=-height*aspect/2;
+    camera.right=height*aspect/2;
+    camera.top=height/2;
+    camera.bottom=-height/2;
+    camera.updateProjectionMatrix();
+  }
+  function layout(){
+    frameProduct();
+    renderer.setSize(stage.clientWidth,stage.clientHeight,false);
+    render();
+  }
+  function paintControls(){
+    ui.play.textContent=playing?'暂停':'播放';
+    ui.slide.value=Math.round(progress*100);
+    ui.state.value=parts?'分件':progress<.005?'全闭':progress>.995?'全开':Math.round(progress*100)+'%';
+  }
+  function draw(){
+    if(previous!==progress){
+      previous=progress;
+      const slide=params.LID_TRAVEL*progress;
+      body.position.x=parts?-27:slide/2;
+      lid.position.set(parts?28:body.position.x+params.CLOSED_X-slide,
+                       0,parts?0:params.TOP);
+      const deflection=parts?0:springDeflection*
+        THREE.MathUtils.smoothstep(slide,params.POCKET_HALF_L-params.CATCH_HALF_L,params.POCKET_HALF_L)*
+        (1-THREE.MathUtils.smoothstep(slide,trackExit-params.CATCH_HALF_L,trackExit+params.CATCH_HALF_L));
+      for(const [i,y,weight] of elasticVertices) lidPositions.setY(i,y-deflection*weight);
+      lidPositions.needsUpdate=true;
+      shadow.position.x=body.position.x;
+      frameProduct();
+      paintControls();
+    }
+    controls.update();
+    renderer.render(scene,camera);
+    if (loading.hidden === false) {
+      loading.hidden=true;
+      viewer.dataset.ready='true';
+    }
+  }
+  function render(){
+    if(!frame&&visible) frame=requestAnimationFrame(loop);
+  }
+  function loop(now){
+    frame=0;
+    const dt=Math.min(.05,(now-lastTime)/1000);
+    lastTime=now;
+    if(playing&&!parts){
+      phase=(phase+dt)%8;
+      const lerp=(value)=>{ const p=THREE.MathUtils.clamp(value,0,1); return p*p*(3-2*p); };
+      progress=phase<4?lerp((phase-.85)/2.25):1-lerp((phase-4.75)/2.15);
+    }
+    draw();
+    if(playing&&!parts) render();
+  }
+  function mode(next){
+    parts=next;
+    ui.assembled.setAttribute('aria-pressed',String(!parts));
+    ui.parts.setAttribute('aria-pressed',String(parts));
+    ui.play.disabled=parts;
+    ui.slide.disabled=parts;
+    playing=false;
+    previous=-1;
+    layout();
+    paintControls();
+  }
+  ui.parts.addEventListener('click',()=>mode(true));
+  ui.assembled.addEventListener('click',()=>mode(false));
+  ui.demo.addEventListener('click',()=>{
+    mode(false);
+    if (reducedMotion.matches) { progress=progress>.5?0:1; }
+    else { phase=.65; playing=true; }
+    paintControls();
+    viewer.scrollIntoView({behavior:reducedMotion.matches?'auto':'smooth',block:'nearest'});
+    render();
+  });
+  ui.play.addEventListener('click',()=>{
+    phase=.85+2.25*(.5-Math.sin(Math.asin(1-2*progress)/3));
+    playing=!playing;
+    paintControls();
+    render();
+  });
+  ui.slide.addEventListener('input',()=>{
+    playing=false;
+    progress=Number(ui.slide.value)/100;
+    paintControls();
+    render();
+  });
+  ui.reset.addEventListener('click',()=>{
+    camera.position.copy(initial);
+    camera.zoom=1;
+    camera.updateProjectionMatrix();
+    controls.target.set(0,0,25);
+    controls.update();
+    render();
+  });
+  controls.addEventListener('change',render);
+  const resize=new ResizeObserver(layout);
+  resize.observe(stage);
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    if(visible) render();
+  }).observe(viewer);
+  reducedMotion.addEventListener('change',()=>{
+    if (reducedMotion.matches) { playing=false; paintControls(); }
+  });
+  paintControls();
+  layout();
+}
+
+main().catch(()=>{
+  loading.textContent='实时 3D 暂时无法显示。页面下方仍可查看结构说明、下载打印文件。';
+  viewer.dataset.ready='error';
+});

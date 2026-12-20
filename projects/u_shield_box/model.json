@@ -1,0 +1,55 @@
+{
+  "constants": {
+    "NET_W": 38, "NET_D": 25, "NET_H": 48, "FLOOR": 2, "WALL": 2,
+    "OUTER_W": "NET_W+2*WALL", "OUTER_D": "NET_D+2*WALL",
+    "CORNER_RADIUS": 2, "TOP": "FLOOR+NET_H", "RIM": "TOP+2.6",
+    "RIBS": 54, "RIB_WIDTH": 0.9, "RIB_HEIGHT": 0.45, "RIB_DRIFT": 14,
+    "RIB_START": 5, "RIB_END": "TOP-5", "RIB_TAPER": 0.8,
+    "SLOT": 2, "SLOT_SPAN": 27, "ENTRY_BEVEL": 0.35, "STOP_WALL": 1,
+    "RETURN_LIP": 0.8, "LID_L": "OUTER_W-STOP_WALL", "LID_W": 26.8, "LID_T": 1, "LID_R": 1.2,
+    "LID_EDGE_T": 1.8, "LID_EDGE_INNER": 12,
+    "CATCH_X": -16, "CATCH_HALF_L": 0.55, "CATCH_RISE": 0.25, "POCKET_DEPTH": 0.22, "POCKET_HALF_L": 0.72,
+    "SPRING_L": 10, "SPRING_W": 1, "SPRING_GAP": 0.6, "SPRING_LEFT": "CATCH_X-CLOSED_X-1.5",
+    "GRIP_W": 1, "GRIP_GAP": 0.6, "GRIP_PITCH": "GRIP_W+GRIP_GAP",
+    "GRIP_COUNT": "floor((LID_L+GRIP_GAP)/GRIP_PITCH)", "GRIP_H": 0.5, "GRIP_BEVEL": 0.075,
+    "CLOSED_X": "-STOP_WALL/2", "LID_TRAVEL": "LID_L+2",
+    "PREVIEW_SPACING": 65
+  },
+  "nodes": [
+    {
+      "name": "Box body", "op": "ops/body.py",
+      "params": {
+        "width": "OUTER_W", "depth": "OUTER_D", "floor": "FLOOR", "height": "RIM", "corner_radius": "CORNER_RADIUS",
+        "net_w": "NET_W", "net_d": "NET_D", "net_top": "TOP",
+        "ribs": "RIBS", "rib_width": "RIB_WIDTH", "rise": "RIB_HEIGHT", "drift": "RIB_DRIFT",
+        "rib_start": "RIB_START", "rib_end": "RIB_END", "taper": "RIB_TAPER",
+        "slot": "SLOT", "span": "SLOT_SPAN", "entry_bevel": "ENTRY_BEVEL", "stop_wall": "STOP_WALL",
+        "return_lip": "RETURN_LIP", "catch_x": "CATCH_X",
+        "pocket_depth": "POCKET_DEPTH", "pocket_half_l": "POCKET_HALF_L"
+      }
+    },
+    {
+      "name": "Slide lid", "op": "ops/slide_lid.py",
+      "params": {
+        "length": "LID_L", "width": "LID_W", "thick": "LID_T", "left_radius": "LID_R",
+        "grip_count": "GRIP_COUNT", "grip_pitch": "GRIP_PITCH",
+        "grip_width": "GRIP_W", "grip_rise": "GRIP_H", "grip_bevel": "GRIP_BEVEL",
+        "edge_thick": "LID_EDGE_T", "edge_inner": "LID_EDGE_INNER",
+        "catch_x": "CATCH_X-CLOSED_X", "catch_half": "CATCH_HALF_L", "catch_rise": "CATCH_RISE",
+        "spring_left": "SPRING_LEFT", "spring_length": "SPRING_L", "spring_width": "SPRING_W",
+        "spring_gap": "SPRING_GAP"
+      }
+    },
+    {
+      "name": "Preview", "op": "ops/present.py",
+      "target": ["Box body", "Slide lid"],
+      "params": {
+        "body": "Box body", "flat": "Slide lid", "closed_x": "CLOSED_X",
+        "lid_z": "TOP", "travel": "LID_TRAVEL", "spacing": "PREVIEW_SPACING", "out_dir": "output",
+        "spring_left": "SPRING_LEFT", "spring_length": "SPRING_L", "spring_width": "SPRING_W",
+        "spring_gap": "SPRING_GAP", "lid_width": "LID_W", "catch_x": "CATCH_X-CLOSED_X",
+        "catch_flex": "LID_W/2+CATCH_RISE-SLOT_SPAN/2+0.04"
+      }
+    }
+  ]
+}
